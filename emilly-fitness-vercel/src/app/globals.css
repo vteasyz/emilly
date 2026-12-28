@@ -1,39 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  /* Paleta Oficial Emilly Fitness — atualizada dinamicamente via /admin */
-  --brand-primary: #F8C8DC;
-  --brand-secondary: #F0B8D0;
-  --brand-accent: #E8A8C0;
-  --brand-metallic: #E2B6C2;
-  --brand-bg: #000000;
-  --brand-surface: #0B090A;
-  --brand-surface-elevated: #141113;
-  --brand-border: rgba(226, 182, 194, 0.22);
-  --brand-text: #FFFFFF;
-  --brand-muted: #BFAEB5;
+  /* Paleta Oficial Emilly Fitness — Tema Claro Sofisticado (editável em /admin) */
+  --brand-primary: #D8759A;       /* Rosa Dourado vibrante p/ CTAs e destaque com alto contraste */
+  --brand-secondary: #E8A8C0;     /* Rosa Dourado médio */
+  --brand-accent: #C95B86;        /* Rosa profundo elegante p/ hover e textos de destaque */
+  --brand-metallic: #E2B6C2;      /* Rosa Metálico p/ bordas e detalhes sutis */
+  --brand-blush: #F8C8DC;         /* Rosa suave p/ fundos delicados e badges */
+  --brand-bg: #FFF9FB;            /* Fundo geral claro perolado */
+  --brand-surface: #FFFFFF;       /* Superfície de cards limpa e brilhante */
+  --brand-surface-elevated: #FFF1F6;
+  --brand-border: rgba(216, 117, 154, 0.22);
+  --brand-text: #1F171A;          /* Texto principal escuro de alta legibilidade */
+  --brand-muted: #6E5D64;         /* Texto secundário suave */
 
   /* Tokens compatíveis com shadcn/ui */
   --background: var(--brand-bg);
-  --foreground: #FFFFFF;
+  --foreground: var(--brand-text);
   --card: var(--brand-surface);
-  --card-foreground: #FFFFFF;
-  --popover: #110E10;
-  --popover-foreground: #FFFFFF;
+  --card-foreground: var(--brand-text);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--brand-text);
   --primary: var(--brand-primary);
-  --primary-foreground: #090708;
-  --secondary: #1A1417;
-  --secondary-foreground: #FFFFFF;
-  --muted: #181316;
-  --muted-foreground: #B8A6AD;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFF0F5;
+  --secondary-foreground: var(--brand-text);
+  --muted: #F9EFF3;
+  --muted-foreground: #6E5D64;
   --accent: var(--brand-accent);
-  --accent-foreground: #090708;
-  --destructive: #EF4444;
+  --accent-foreground: #FFFFFF;
+  --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --border: rgba(226, 182, 194, 0.22);
-  --input: rgba(226, 182, 194, 0.26);
-  --ring: var(--brand-accent);
-  --radius: 0.75rem;
+  --border: rgba(216, 117, 154, 0.22);
+  --input: rgba(216, 117, 154, 0.28);
+  --ring: var(--brand-primary);
+  --radius: 0.875rem;
 }
 
 @theme inline {
@@ -43,6 +44,7 @@
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-accent: var(--brand-accent);
   --color-brand-metallic: var(--brand-metallic);
+  --color-brand-blush: var(--brand-blush);
   --color-brand-surface: var(--brand-surface);
   --color-brand-elevated: var(--brand-surface-elevated);
   --color-brand-muted: var(--brand-muted);
@@ -53,42 +55,41 @@
 html {
   scroll-behavior: smooth;
   background-color: var(--brand-bg);
-  color: #FFFFFF;
+  color: var(--brand-text);
 }
 
 body {
   background-color: var(--brand-bg);
-  color: #FFFFFF;
+  color: var(--brand-text);
   font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar elegante em preto + rosa dourado */
+/* Scrollbar delicada em rosa dourado */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070506;
+  background: #FFF2F7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--brand-primary), var(--brand-accent));
+  background: linear-gradient(180deg, var(--brand-secondary), var(--brand-primary));
   border-radius: 9999px;
-  border: 2px solid #070506;
+  border: 2px solid #FFF2F7;
 }
 
-/* Utilitários visuais metálicos Rosa Dourado */
+/* Utilitários visuais Rosa Dourado Claro */
 .text-rose-metallic {
   background: linear-gradient(
     115deg,
-    #FFFFFF 0%,
-    var(--brand-primary) 28%,
-    var(--brand-metallic) 52%,
-    var(--brand-accent) 76%,
-    #FFFFFF 100%
+    var(--brand-accent) 0%,
+    var(--brand-primary) 42%,
+    #E590B3 72%,
+    var(--brand-accent) 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -101,53 +102,66 @@ body {
   background: linear-gradient(
     135deg,
     var(--brand-primary) 0%,
-    var(--brand-secondary) 48%,
     var(--brand-accent) 100%
+  );
+}
+
+@utility bg-blush-gradient {
+  background: linear-gradient(
+    135deg,
+    #FFFFFF 0%,
+    #FFF3F8 52%,
+    #FCE8F0 100%
   );
 }
 
 @utility shadow-rose-glow {
   box-shadow:
-    0 0 24px -4px color-mix(in srgb, var(--brand-primary) 42%, transparent),
-    0 10px 30px -12px rgba(0, 0, 0, 0.85);
+    0 10px 26px -8px color-mix(in srgb, var(--brand-primary) 45%, transparent),
+    0 4px 12px -4px rgba(31, 23, 26, 0.08);
 }
 
 @utility shadow-rose-soft {
-  box-shadow: 0 0 36px -12px color-mix(in srgb, var(--brand-accent) 32%, transparent);
+  box-shadow:
+    0 14px 36px -14px rgba(190, 96, 136, 0.22),
+    0 4px 12px -6px rgba(31, 23, 26, 0.06);
 }
 
 .bg-rose-metallic-bar {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    var(--brand-metallic) 25%,
+    var(--brand-metallic) 20%,
     var(--brand-primary) 50%,
-    var(--brand-accent) 75%,
+    var(--brand-metallic) 80%,
     transparent 100%
   );
 }
 
-.glass-obsidian {
-  background: rgba(6, 4, 5, 0.94);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-color: rgba(226, 182, 194, 0.22);
+.glass-light {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(216, 117, 154, 0.18);
 }
 
 .card-emilly {
-  background: linear-gradient(160deg, rgba(22, 17, 19, 0.96) 0%, rgba(10, 8, 9, 0.98) 100%);
-  border: 1px solid rgba(226, 182, 194, 0.18);
+  background: var(--brand-surface);
+  border: 1px solid rgba(216, 117, 154, 0.18);
+  box-shadow:
+    0 8px 24px -16px rgba(31, 23, 26, 0.14),
+    0 2px 6px -4px rgba(190, 96, 136, 0.08);
   transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 280ms ease,
-    box-shadow 280ms ease;
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
 }
 
 .card-emilly:hover {
   border-color: color-mix(in srgb, var(--brand-primary) 55%, transparent);
   box-shadow:
-    0 18px 40px -20px rgba(0, 0, 0, 0.9),
-    0 0 32px -12px color-mix(in srgb, var(--brand-accent) 35%, transparent);
+    0 18px 36px -18px rgba(190, 96, 136, 0.28),
+    0 4px 14px -6px rgba(31, 23, 26, 0.08);
 }
 
 /* Botão primário com brilho suave deslizando no hover */
@@ -164,7 +178,7 @@ body {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0.35),
     transparent
   );
   transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -183,32 +197,10 @@ body {
   }
 }
 
-@keyframes float-sparkle {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-    opacity: 0.35;
-  }
-  50% {
-    transform: translateY(-16px) scale(1.2);
-    opacity: 0.95;
-  }
-}
-
-@keyframes pulse-halo {
-  0%, 100% {
-    opacity: 0.38;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.62;
-    transform: scale(1.06);
-  }
-}
-
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -216,16 +208,21 @@ body {
   }
 }
 
-.animate-float-sparkle {
-  animation: float-sparkle 5s ease-in-out infinite;
-}
-
-.animate-pulse-halo {
-  animation: pulse-halo 7s ease-in-out infinite;
-}
-
 .animate-fade-up {
-  animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes wa-pulse {
+  0%, 100% {
+    box-shadow: 0 10px 26px -6px rgba(37, 211, 102, 0.55), 0 0 0 0 rgba(37, 211, 102, 0.45);
+  }
+  50% {
+    box-shadow: 0 12px 30px -4px rgba(37, 211, 102, 0.65), 0 0 0 10px rgba(37, 211, 102, 0);
+  }
+}
+
+.animate-wa-pulse {
+  animation: wa-pulse 2.6s ease-in-out infinite;
 }
 
 /* Remove arrows on number inputs */
@@ -233,4 +230,13 @@ input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* Melhora visualização horizontal sem barra feia no celular */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

@@ -46,6 +46,12 @@ export function mergeSiteConfig(partial: Partial<SiteConfig>): SiteConfig {
     testimonials: Array.isArray(partial.testimonials)
       ? partial.testimonials
       : DEFAULT_SITE_CONFIG.testimonials,
+    categories: Array.isArray(partial.categories)
+      ? partial.categories
+      : DEFAULT_SITE_CONFIG.categories,
+    coupons: Array.isArray(partial.coupons)
+      ? partial.coupons
+      : DEFAULT_SITE_CONFIG.coupons,
   };
 }
 

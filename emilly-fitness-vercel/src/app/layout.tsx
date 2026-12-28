@@ -55,8 +55,8 @@ export default async function RootLayout({
   } as CSSProperties;
 
   return (
-    <html lang="pt-BR" className={`${inter.variable} dark`} style={themeVars}>
-      <body className="min-h-screen bg-[var(--brand-bg)] font-sans text-white antialiased selection:bg-[var(--brand-primary)] selection:text-black">
+    <html lang="pt-BR" className={inter.variable} style={themeVars}>
+      <body className="min-h-screen bg-[var(--brand-bg)] font-sans text-[#1F171A] antialiased selection:bg-[var(--brand-blush)] selection:text-[#1F171A]">
         <StoreProvider
           initialConfig={config}
           initialProducts={products}
@@ -66,12 +66,13 @@ export default async function RootLayout({
           {children}
           <Toaster
             position="bottom-left"
-            theme="dark"
+            theme="light"
             toastOptions={{
               style: {
-                background: "#120E10",
-                border: "1px solid rgba(248, 200, 220, 0.35)",
-                color: "#FFFFFF",
+                background: "#FFFFFF",
+                border: "1px solid rgba(216, 117, 154, 0.35)",
+                color: "#1F171A",
+                boxShadow: "0 12px 30px -12px rgba(190, 96, 136, 0.35)",
               },
             }}
           />

@@ -17,7 +17,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-black/75 backdrop-blur-sm transition-opacity",
+      "fixed inset-0 z-50 bg-[#1F171A]/40 backdrop-blur-sm transition-opacity",
       className
     )}
     {...props}
@@ -27,7 +27,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  "fixed z-50 flex flex-col bg-[#0B090A] text-white shadow-2xl border-[rgba(226,182,194,0.22)] transition-transform duration-300 ease-out focus:outline-none",
+  "fixed z-50 flex flex-col bg-white text-[#1F171A] shadow-2xl border-[rgba(216,117,154,0.22)] transition-transform duration-300 ease-out focus:outline-none",
   {
     variants: {
       side: {
@@ -61,7 +61,7 @@ const SheetContent = React.forwardRef<
       {children}
       <SheetPrimitive.Close
         aria-label="Fechar painel"
-        className="absolute right-4 top-4 rounded-full p-2 text-[#B8A6AD] transition-colors hover:bg-white/10 hover:text-[var(--brand-primary)] cursor-pointer"
+        className="absolute right-4 top-4 rounded-full p-2 text-[#6E5D64] transition-colors hover:bg-[#FFF0F5] hover:text-[var(--brand-accent)] cursor-pointer"
       >
         <X className="h-5 w-5" />
       </SheetPrimitive.Close>
@@ -76,7 +76,7 @@ const SheetHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1 border-b border-[rgba(226,182,194,0.16)] px-6 py-5 pr-12",
+      "flex flex-col space-y-1 border-b border-[rgba(216,117,154,0.16)] px-5 py-4 pr-12 sm:px-6 sm:py-5",
       className
     )}
     {...props}
@@ -89,7 +89,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-bold text-white", className)}
+    className={cn("text-lg font-bold text-[#1F171A]", className)}
     {...props}
   />
 ));

@@ -3,59 +3,51 @@
 import Link from "next/link";
 import {
   Clock,
-  CreditCard,
   Heart,
   Mail,
   MapPin,
+  MessageCircle,
   Phone,
   ShieldCheck,
 } from "lucide-react";
 import { useStore } from "@/components/providers/store-provider";
 import { BrandLogo } from "@/components/store/brand-logo";
+import { buildWhatsAppUrl } from "@/lib/utils";
 
 export function Footer() {
   const { config } = useStore();
   const { store } = config;
   const year = new Date().getFullYear();
+  const waUrl = buildWhatsAppUrl(store.whatsapp, config.home.whatsappGreeting);
 
   return (
     <footer
       id="contato"
-      className="relative mt-20 border-t border-[rgba(226,182,194,0.18)] bg-[#060405]"
+      className="relative mt-16 border-t border-[rgba(216,117,154,0.2)] bg-[#FFF3F8] sm:mt-20"
     >
-      {/* Linha metálica brilhante superior */}
-      <div className="h-[1px] w-full bg-rose-metallic-bar" />
+      <div className="h-[2px] w-full bg-rose-metallic-bar" />
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Coluna 1: Marca */}
-          <div className="space-y-5">
+          <div className="space-y-4">
             <BrandLogo size="lg" href="/" />
-            <p className="text-sm leading-relaxed text-[#C2B1B8]">
+            <p className="text-sm leading-relaxed text-[#5A474F]">
               Moda fitness criada para exaltar a força, a elegância e a confiança
               de cada mulher.{" "}
-              <span className="text-[var(--brand-primary)] font-medium">
+              <strong className="text-[var(--brand-accent)]">
                 {config.home.heroSlogan}
-              </span>
+              </strong>
             </p>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <a
                 href={store.instagram}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram Emilly Fitness"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(226,182,194,0.28)] text-[var(--brand-primary)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-[#090708]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(216,117,154,0.3)] bg-white text-[var(--brand-accent)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-white"
               >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -66,18 +58,9 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="TikTok Emilly Fitness"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(226,182,194,0.28)] text-[var(--brand-primary)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-[#090708]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(216,117,154,0.3)] bg-white text-[var(--brand-accent)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-white"
               >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
                 </svg>
               </a>
@@ -86,18 +69,9 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook Emilly Fitness"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(226,182,194,0.28)] text-[var(--brand-primary)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-[#090708]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(216,117,154,0.3)] bg-white text-[var(--brand-accent)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-white"
               >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                 </svg>
               </a>
@@ -106,18 +80,9 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube Emilly Fitness"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(226,182,194,0.28)] text-[var(--brand-primary)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-[#090708]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(216,117,154,0.3)] bg-white text-[var(--brand-accent)] transition-all hover:scale-105 hover:bg-[var(--brand-primary)] hover:text-white"
               >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
                   <path d="m10 15 5-3-5-3z" />
                 </svg>
@@ -125,44 +90,20 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Coluna 2: Links Úteis */}
+          {/* Coluna 2: Links */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+            <h3 className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--brand-accent)]">
               Navegação
             </h3>
-            <ul className="mt-5 space-y-3 text-sm text-[#C9B8BF]">
+            <ul className="mt-4 space-y-2.5 text-sm text-[#4A3B41]">
+              <li><Link href="/" className="hover:text-[var(--brand-accent)]">Página Inicial</Link></li>
+              <li><Link href="/produtos" className="hover:text-[var(--brand-accent)]">Todos os Produtos</Link></li>
+              <li><Link href="/produtos?categoria=Conjuntos" className="hover:text-[var(--brand-accent)]">Conjuntos Fitness</Link></li>
+              <li><Link href="/produtos?categoria=Leggings" className="hover:text-[var(--brand-accent)]">Leggings High-Waist</Link></li>
+              <li><Link href="/carrinho" className="hover:text-[var(--brand-accent)]">Minha Sacola</Link></li>
+              <li><Link href="/login" className="hover:text-[var(--brand-accent)]">Área do Cliente</Link></li>
               <li>
-                <Link href="/" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Página Inicial
-                </Link>
-              </li>
-              <li>
-                <Link href="/produtos" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Todos os Produtos
-                </Link>
-              </li>
-              <li>
-                <Link href="/produtos?categoria=Conjuntos" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Conjuntos Fitness
-                </Link>
-              </li>
-              <li>
-                <Link href="/produtos?categoria=Leggings" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Leggings High-Waist
-                </Link>
-              </li>
-              <li>
-                <Link href="/carrinho" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Meu Carrinho
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Área do Cliente
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="inline-flex items-center gap-1.5 text-[var(--brand-metallic)] hover:text-[var(--brand-primary)] transition-colors">
+                <Link href="/admin" className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-accent)] hover:underline">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Painel Admin
                 </Link>
@@ -170,29 +111,21 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Coluna 3: Contato */}
+          {/* Coluna 3: Atendimento */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+            <h3 className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--brand-accent)]">
               Atendimento
             </h3>
-            <ul className="mt-5 space-y-3.5 text-sm text-[#C9B8BF]">
+            <ul className="mt-4 space-y-3 text-sm text-[#4A3B41]">
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
-                <a
-                  href={`mailto:${store.email}`}
-                  className="hover:text-[var(--brand-primary)] break-all"
-                >
+                <a href={`mailto:${store.email}`} className="hover:text-[var(--brand-accent)] break-all">
                   {store.email}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" />
-                <a
-                  href={`https://wa.me/${store.whatsapp.replace(/\D/g, "")}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[var(--brand-primary)]"
-                >
+                <a href={waUrl} target="_blank" rel="noreferrer" className="font-semibold hover:text-[var(--brand-accent)]">
                   {store.phone} (WhatsApp)
                 </a>
               </li>
@@ -207,45 +140,35 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Coluna 4: Pagamento & Segurança */}
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
-                Formas de Pagamento
-              </h3>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {["Pix (-5%)", "Visa", "Mastercard", "Elo", "Amex", "Boleto"].map(
-                  (method) => (
-                    <span
-                      key={method}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[rgba(226,182,194,0.22)] bg-[#120E10] px-3 py-1.5 text-[11px] font-semibold text-[#EAE0E4]"
-                    >
-                      <CreditCard className="h-3 w-3 text-[var(--brand-primary)]" />
-                      {method}
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[rgba(226,182,194,0.18)] bg-[#110D0F] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]">
-                <ShieldCheck className="h-4 w-4" />
-                Compra 100% Segura
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#B8A6AD]">
-                {store.exchangePolicy}
+          {/* Coluna 4: Atendimento Direto */}
+          <div className="space-y-4">
+            <h3 className="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--brand-accent)]">
+              Compra Rápida e Segura
+            </h3>
+            <div className="rounded-2xl border border-[rgba(216,117,154,0.22)] bg-white p-4 space-y-3 shadow-sm">
+              <p className="text-xs leading-relaxed text-[#5A474F]">
+                Monte sua sacola aqui no site e conclua com atendimento humano
+                no WhatsApp — aceitamos Pix, cartão e link de pagamento!
               </p>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#1FBF5B] text-xs font-bold text-white transition-colors hover:bg-[#19AD50]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Chamar no WhatsApp
+              </a>
             </div>
+            <p className="text-[11px] leading-relaxed text-[#6E5D64]">
+              {store.exchangePolicy}
+            </p>
           </div>
         </div>
 
-        {/* Rodapé inferior */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[rgba(226,182,194,0.14)] pt-8 text-xs text-[#9E8B93] sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[rgba(216,117,154,0.18)] pt-6 text-center text-xs text-[#6E5D64] sm:flex-row">
           <p>
-            © {year}{" "}
-            <strong className="text-white">{store.storeName}</strong> — Todos os
-            direitos reservados.
+            © {year} <strong className="text-[#1F171A]">{store.storeName}</strong> — Todos os direitos reservados.
           </p>
           <p className="inline-flex items-center gap-1.5">
             Feito com <Heart className="h-3.5 w-3.5 fill-[var(--brand-primary)] text-[var(--brand-primary)]" /> para mulheres que vestem sua força.

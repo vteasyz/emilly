@@ -7,34 +7,36 @@ import type {
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   home: {
-    heroBadge: "Coleção Glow Rose 2025",
+    heroBadge: "Coleção Glow Rose • Envio Rápido",
     heroTitle: "Emilly Fitness",
     heroSlogan: "Vista sua força!",
     heroSubtitle:
-      "Moda fitness de alta compressão, toque gelado e brilho rosa dourado exclusivo para mulheres que treinam com presença, elegância e confiança.",
+      "Moda fitness de alta compressão, toque macio e brilho rosa dourado exclusivo. Escolha seu look favorito e finalize rapidinho pelo nosso WhatsApp.",
     heroImage: "/images/hero-banner.jpg",
-    heroPrimaryCta: "Explorar Coleção",
-    heroSecondaryCta: "Ver Destaques",
+    heroPrimaryCta: "Ver Coleção",
+    heroSecondaryCta: "Mais Vendidos",
     aboutTitle: "Feita para mulheres fortes, elegantes e imparáveis",
     aboutSubtitle: "Nossa História",
     aboutDescription:
       "A Emilly Fitness nasceu do desejo de unir alta performance e feminilidade em cada detalhe. Cada peça é pensada para valorizar suas curvas, oferecer zero transparência e acompanhar você do primeiro agachamento ao seu dia a dia com brilho próprio.",
     aboutStory:
-      "Do acabamento metálico em rosa dourado às costuras anatômicas de toque macio, desenvolvemos moda fitness que transforma o treino em um momento de autocuidado e empoderamento. Porque quando você se sente incrível, sua força vai ainda mais longe.",
+      "Do acabamento metálico em rosa dourado às costuras anatômicas de toque gelado, desenvolvemos moda fitness que transforma o treino em um momento de autocuidado e empoderamento. E nosso atendimento é humano, direto pelo WhatsApp, para ajudar você a acertar no tamanho perfeito.",
     aboutImage: "/images/about-emilly.jpg",
-    ctaTitle: "Pronta para brilhar no próximo treino?",
+    ctaTitle: "Dúvida no tamanho ou quer montar seu look?",
     ctaSubtitle:
-      "Garanta 5% OFF pagando no Pix e frete grátis em compras acima de R$ 299 em toda a loja Emilly Fitness.",
+      "Chame nossa equipe no WhatsApp! Atendimento rápido, envio para todo o Brasil e 5% OFF no Pix.",
     announcementText:
-      "Frete grátis acima de R$ 299 • 5% OFF no Pix • Emilly Fitness — Vista sua força!",
+      "Frete grátis acima de R$ 299 • 5% OFF no Pix • Atendimento rápido pelo WhatsApp",
+    whatsappGreeting:
+      "Olá, Emilly Fitness! 💕 Vim pelo site e gostaria de ajuda para escolher meu look!",
   },
   theme: {
-    primary: "#F8C8DC",
-    secondary: "#F0B8D0",
-    accent: "#E8A8C0",
+    primary: "#D8759A",
+    secondary: "#E8A8C0",
+    accent: "#C95B86",
     metallic: "#E2B6C2",
-    background: "#000000",
-    surface: "#0B090A",
+    background: "#FFF9FB",
+    surface: "#FFFFFF",
   },
   store: {
     storeName: "Emilly Fitness",
@@ -52,7 +54,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     exchangePolicy:
       "Primeira troca grátis em até 30 dias após o recebimento, com etiqueta intacta e sem indícios de uso.",
     deliveryInfo:
-      "Enviamos para todo o Brasil em até 24h úteis após a confirmação do pagamento, com código de rastreamento.",
+      "Enviamos para todo o Brasil em até 24h úteis após confirmação no WhatsApp, com código de rastreamento.",
+    whatsappOrderNote:
+      "Pode confirmar a disponibilidade e me passar os dados para concluir? Obrigada! ✨",
   },
   shipping: {
     freeShippingThreshold: 299,
@@ -69,7 +73,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       name: "Camila Andrade",
       city: "São Paulo, SP",
       rating: 5,
-      text: "O Conjunto Coroa Rose virou meu favorito da vida! Zero transparência no agachamento, veste super bem e o acabamento rosa dourado é simplesmente surreal.",
+      text: "O Conjunto Coroa Rose virou meu favorito da vida! Zero transparência no agachamento, veste super bem e o atendimento no WhatsApp foi maravilhoso.",
       product: "Conjunto Coroa Rose",
     },
     {
@@ -77,7 +81,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       name: "Juliana Martins",
       city: "Belo Horizonte, MG",
       rating: 5,
-      text: "A modelagem da Legging Sculpt Black é absurda. Modela a cintura sem apertar e não escorrega durante a corrida. Entrega super rápida e embalagem perfumada!",
+      text: "A modelagem da Legging Sculpt Black é absurda. Modela a cintura sem apertar e não escorrega durante a corrida. Chegou rapidinho e embalado com carinho!",
       product: "Legging Sculpt Black",
     },
     {
@@ -85,7 +89,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       name: "Larissa Oliveira",
       city: "Curitiba, PR",
       rating: 5,
-      text: "Me senti outra mulher na academia usando o Macacão Diva Black. Qualidade de marca internacional com o carinho e a força da Emilly Fitness.",
+      text: "Me senti outra mulher na academia usando o Macacão Diva Black. Qualidade de marca internacional com o carinho da Emilly Fitness.",
       product: "Macacão Diva Black",
     },
     {
@@ -93,55 +97,106 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       name: "Fernanda Souza",
       city: "Rio de Janeiro, RJ",
       rating: 5,
-      text: "O Top Impulse Rose Gold sustenta perfeitamente e a cor ao vivo é ainda mais brilhante e chique. Já fiz meu terceiro pedido!",
+      text: "O Top Impulse Rose Gold sustenta perfeitamente e a cor ao vivo é ainda mais chique. Me ajudaram a escolher o tamanho no WhatsApp e serviu certinho!",
       product: "Top Impulse Rose Gold",
+    },
+  ],
+  categories: [
+    {
+      name: "Conjuntos",
+      description: "Harmonia total e compressão sob medida",
+      image: "/images/product-conjunto-coroa.jpg",
+      badge: "Mais Vendidos",
+    },
+    {
+      name: "Leggings",
+      description: "Cintura alta modeladora, zero transparência",
+      image: "/images/product-legging-sculpt.jpg",
+      badge: "Zero Transparência",
+    },
+    {
+      name: "Tops",
+      description: "Sustentação firme com design sofisticado",
+      image: "/images/product-top-impulse.jpg",
+    },
+    {
+      name: "Shorts",
+      description: "Liberdade de movimento e ajuste anti-enrola",
+      image: "/images/product-short-empoderamento.jpg",
+    },
+    {
+      name: "Macacões",
+      description: "Silhueta escultural em uma única peça",
+      image: "/images/hero-banner.jpg",
+      badge: "Edição Glow",
+    },
+    {
+      name: "Acessórios",
+      description: "Detalhes que elevam seu ritual de treino",
+      image: "/images/about-emilly.jpg",
+    },
+  ],
+  coupons: [
+    {
+      id: "c1",
+      code: "FORCA10",
+      percent: 10,
+      active: true,
+      description: "10% OFF na primeira compra",
+    },
+    {
+      id: "c2",
+      code: "EMILLY5",
+      percent: 5,
+      active: true,
+      description: "Desconto especial da loja",
     },
   ],
 };
 
 export const THEME_PRESETS = [
   {
-    name: "Rosa Dourado Oficial",
+    name: "Rosa Dourado Claro",
     theme: {
-      primary: "#F8C8DC",
-      secondary: "#F0B8D0",
-      accent: "#E8A8C0",
+      primary: "#D8759A",
+      secondary: "#E8A8C0",
+      accent: "#C95B86",
       metallic: "#E2B6C2",
-      background: "#000000",
-      surface: "#0B090A",
+      background: "#FFF9FB",
+      surface: "#FFFFFF",
     },
   },
   {
-    name: "Rose Champagne",
+    name: "Blush Minimalista",
     theme: {
-      primary: "#F4D5D3",
-      secondary: "#E6B8B6",
-      accent: "#D99A9E",
-      metallic: "#E2B6C2",
-      background: "#050404",
-      surface: "#0F0C0C",
+      primary: "#C97A8F",
+      secondary: "#E4B5C2",
+      accent: "#A85D72",
+      metallic: "#DFC3CA",
+      background: "#FCF8F9",
+      surface: "#FFFFFF",
     },
   },
   {
-    name: "Pink Poderosa",
+    name: "Pink Vibrante",
     theme: {
-      primary: "#FFBCD9",
-      secondary: "#F79AC2",
-      accent: "#EA78AB",
-      metallic: "#E9B3CB",
-      background: "#000000",
-      surface: "#0C070A",
+      primary: "#E04E8A",
+      secondary: "#F598BE",
+      accent: "#C23670",
+      metallic: "#ECB9CE",
+      background: "#FFF7FA",
+      surface: "#FFFFFF",
     },
   },
   {
-    name: "Noite Metálica",
+    name: "Champagne Rose",
     theme: {
-      primary: "#F2E2E8",
-      secondary: "#DEC5CF",
-      accent: "#C9A1B1",
-      metallic: "#E2B6C2",
-      background: "#020202",
-      surface: "#0D0C0D",
+      primary: "#C4837D",
+      secondary: "#E5BEB9",
+      accent: "#A86660",
+      metallic: "#E0CFCB",
+      background: "#FDF9F7",
+      surface: "#FFFFFF",
     },
   },
 ] as const;

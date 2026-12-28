@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  Copy,
+  Minus,
   Pencil,
   Plus,
   Search,
@@ -62,25 +64,42 @@ const EMPTY_FORM: ProductFormState = {
 };
 
 export default function AdminProductsPage() {
-  const { products, createProduct, updateProduct, deleteProduct, uploadProductImage } =
-    useStore();
+  const {
+    products,
+    config,
+    createProduct,
+    updateProduct,
+    deleteProduct,
+    uploadProductImage,
+  } = useStore();
 
   const [query, setQuery] = useState("");
+  const [catFilter, setCatFilter] = useState("todas");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
   const [customColorName, setCustomColorName] = useState("");
-  const [customColorHex, setCustomColorHex] = useState("#E8A8C0");
+  const [customColorHex, setCustomColorHex] = useState("#D8759A");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
+  const categoryOptions = useMemo(() => {
+    const set = new Set<string>([
+      ...STORE_CATEGORIES,
+      ...config.categories.map((c) => c.name),
+      ...products.map((p) => p.categoria),
+    ]);
+    return Array.from(set).filter(Boolean);
+  }, [config.categories, products]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter((p) =>
-      `${p.nome} ${p.categoria}`.toLowerCase().includes(q)
-    );
-  }, [products, query]);
+    return products.filter((p) => {
+      if (catFilter !== "todas" && p.categoria !== catFilter) return false;
+      if (q && !`${p.nome} ${p.categoria}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [products, query, catFilter]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -104,6 +123,27 @@ export default function AdminProductsPage() {
       ativo: p.ativo !== false,
     });
     setModalOpen(true);
+  };
+
+  const handleDuplicate = async (p: Produto) => {
+    await createProduct({
+      nome: `${p.nome} (Cópia)`,
+      descricao: p.descricao,
+      preco: p.preco,
+      preco_original: p.preco_original ?? null,
+      categoria: p.categoria,
+      estoque: p.estoque,
+      imagens: [...p.imagens],
+      tamanhos: [...p.tamanhos],
+      cores: [...p.cores],
+      destaque: false,
+      ativo: true,
+    });
+  };
+
+  const handleQuickStock = async (p: Produto, delta: number) => {
+    const next = Math.max(0, p.estoque + delta);
+    await updateProduct(p.id, { estoque: next });
   };
 
   const toggleSize = (sz: string) => {
@@ -152,7 +192,7 @@ export default function AdminProductsPage() {
         ...prev,
         imagensText: [prev.imagensText.trim(), url].filter(Boolean).join("\n"),
       }));
-      toast.success("Imagem adicionada!");
+      toast.success("Imagem enviada!");
     }
   };
 
@@ -214,10 +254,10 @@ export default function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--brand-primary)]">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--brand-accent)]">
             Catálogo
           </p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1F171A] sm:text-3xl">
             Gestão de <span className="text-rose-metallic">Produtos</span>
           </h1>
         </div>
@@ -227,45 +267,55 @@ export default function AdminProductsPage() {
         </Button>
       </div>
 
-      {/* Busca */}
-      <div className="relative max-w-md">
-        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-primary)]" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por nome ou categoria..."
-          className="pl-10"
-        />
+      {/* Busca + Filtro por categoria */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-primary)]" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar por nome ou categoria..."
+            className="pl-10"
+          />
+        </div>
+        <select
+          value={catFilter}
+          onChange={(e) => setCatFilter(e.target.value)}
+          className="h-11 rounded-xl border border-[rgba(216,117,154,0.28)] bg-white px-4 text-sm font-medium text-[#1F171A] focus:border-[var(--brand-primary)] focus:outline-none cursor-pointer"
+        >
+          <option value="todas">Todas as categorias</option>
+          {categoryOptions.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
       </div>
 
-      {/* Tabela responsiva */}
+      {/* Tabela */}
       <div className="rounded-2xl card-emilly overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-[rgba(226,182,194,0.16)] bg-black/40 text-xs uppercase tracking-wider text-[#B8A6AD]">
+          <table className="w-full min-w-[780px] text-left text-sm">
+            <thead className="border-b border-[rgba(216,117,154,0.16)] bg-[#FFF5F9] text-xs uppercase tracking-wider text-[#6E5D64]">
               <tr>
-                <th className="px-5 py-4">Produto</th>
-                <th className="px-4 py-4">Categoria</th>
-                <th className="px-4 py-4">Preço</th>
-                <th className="px-4 py-4">Estoque</th>
-                <th className="px-4 py-4">Tamanhos</th>
-                <th className="px-5 py-4 text-right">Ações</th>
+                <th className="px-5 py-3.5">Produto</th>
+                <th className="px-4 py-3.5">Categoria</th>
+                <th className="px-4 py-3.5">Preço</th>
+                <th className="px-4 py-3.5">Estoque Rápido</th>
+                <th className="px-4 py-3.5">Tamanhos</th>
+                <th className="px-5 py-3.5 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/8">
+            <tbody className="divide-y divide-[rgba(216,117,154,0.12)]">
               {filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-white/[0.02]">
-                  <td className="px-5 py-3.5">
-                    <div className="flex items-center gap-3.5">
+                <tr key={p.id} className="hover:bg-[#FFF9FB]">
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-3">
                       <img
                         src={p.imagens[0] ?? "/images/product-conjunto-coroa.jpg"}
                         alt={p.nome}
-                        className="h-14 w-12 shrink-0 rounded-lg object-cover bg-black"
+                        className="h-14 w-12 shrink-0 rounded-lg object-cover object-top bg-[#FFF0F5]"
                       />
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-white">
-                          {p.nome}
-                        </p>
+                        <p className="truncate font-bold text-[#1F171A]">{p.nome}</p>
                         <div className="mt-1 flex items-center gap-1.5">
                           {p.destaque && (
                             <Badge variant="solid" className="text-[9px] px-2 py-0.5">
@@ -282,38 +332,58 @@ export default function AdminProductsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 text-[#D6C6CC]">{p.categoria}</td>
-                  <td className="px-4 py-3.5">
-                    <span className="font-bold text-[var(--brand-primary)]">
+                  <td className="px-4 py-3 text-[#4A3B41]">{p.categoria}</td>
+                  <td className="px-4 py-3">
+                    <span className="font-bold text-[var(--brand-accent)]">
                       {formatCurrency(p.preco)}
                     </span>
                     {p.preco_original && (
-                      <span className="block text-[11px] text-[#8E7B83] line-through">
+                      <span className="block text-[11px] text-[#9A888F] line-through">
                         {formatCurrency(p.preco_original)}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3.5">
-                    <Badge
-                      variant={
-                        p.estoque === 0
-                          ? "destructive"
-                          : p.estoque <= 10
-                          ? "warning"
-                          : "success"
-                      }
-                    >
-                      {p.estoque} un.
-                    </Badge>
+                  <td className="px-4 py-3">
+                    <div className="inline-flex items-center gap-1 rounded-full border border-[rgba(216,117,154,0.25)] bg-white p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => void handleQuickStock(p, -1)}
+                        aria-label="Diminuir estoque"
+                        className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-[#FFF0F5] cursor-pointer"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </button>
+                      <span className="min-w-[36px] text-center text-xs font-bold">
+                        {p.estoque}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleQuickStock(p, 1)}
+                        aria-label="Aumentar estoque"
+                        className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-[#FFF0F5] cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </button>
+                    </div>
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-[#C9B8BF]">
+                  <td className="px-4 py-3 text-xs text-[#5A474F]">
                     {p.tamanhos.join(", ")}
                   </td>
-                  <td className="px-5 py-3.5 text-right">
+                  <td className="px-5 py-3 text-right">
                     <div className="inline-flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="icon"
+                        title="Duplicar produto"
+                        aria-label={`Duplicar ${p.nome}`}
+                        onClick={() => void handleDuplicate(p)}
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Editar produto"
                         aria-label={`Editar ${p.nome}`}
                         onClick={() => openEdit(p)}
                       >
@@ -322,8 +392,9 @@ export default function AdminProductsPage() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        title="Excluir produto"
                         aria-label={`Excluir ${p.nome}`}
-                        className="text-red-300 hover:bg-red-500/15 hover:text-red-200"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
                         onClick={() => void handleDelete(p)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -337,7 +408,7 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Modal Criar / Editar Produto */}
+      {/* Modal Criar / Editar */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -345,13 +416,13 @@ export default function AdminProductsPage() {
               {editingId ? "Editar Produto" : "Adicionar Novo Produto"}
             </DialogTitle>
             <DialogDescription>
-              Preencha as informações exibidas na loja virtual Emilly Fitness.
+              As alterações aparecem imediatamente na loja Emilly Fitness.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSave} className="space-y-5 pt-2">
+          <form onSubmit={handleSave} className="space-y-4 pt-2">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2 sm:col-span-2">
+              <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="prod-nome">Nome do produto *</Label>
                 <Input
                   id="prod-nome"
@@ -362,20 +433,18 @@ export default function AdminProductsPage() {
                 />
               </div>
 
-              <div className="space-y-2 sm:col-span-2">
+              <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="prod-desc">Descrição completa</Label>
                 <Textarea
                   id="prod-desc"
                   rows={3}
                   value={form.descricao}
-                  onChange={(e) =>
-                    setForm({ ...form, descricao: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, descricao: e.target.value })}
                   placeholder="Tecido, compressão, diferenciais e modelagem..."
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="prod-preco">Preço (R$) *</Label>
                 <Input
                   id="prod-preco"
@@ -385,12 +454,11 @@ export default function AdminProductsPage() {
                   required
                   value={form.preco}
                   onChange={(e) => setForm({ ...form, preco: e.target.value })}
-                  placeholder="199.90"
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="prod-preco-orig">Preço original (opcional)</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-preco-orig">Preço original (riscado)</Label>
                 <Input
                   id="prod-preco-orig"
                   type="number"
@@ -400,49 +468,41 @@ export default function AdminProductsPage() {
                   onChange={(e) =>
                     setForm({ ...form, preco_original: e.target.value })
                   }
-                  placeholder="249.90"
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="prod-cat">Categoria</Label>
                 <select
                   id="prod-cat"
                   value={form.categoria}
-                  onChange={(e) =>
-                    setForm({ ...form, categoria: e.target.value })
-                  }
-                  className="flex h-11 w-full rounded-xl border border-[rgba(226,182,194,0.24)] bg-[#0E0B0D] px-4 text-sm text-white focus:border-[var(--brand-primary)] focus:outline-none"
+                  onChange={(e) => setForm({ ...form, categoria: e.target.value })}
+                  className="flex h-11 w-full rounded-xl border border-[rgba(216,117,154,0.28)] bg-white px-4 text-sm text-[#1F171A] focus:border-[var(--brand-primary)] focus:outline-none"
                 >
-                  {STORE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
+                  {categoryOptions.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
                   ))}
                 </select>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="prod-estoque">Estoque (unidades)</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-estoque">Estoque (un.)</Label>
                 <Input
                   id="prod-estoque"
                   type="number"
                   min="0"
                   value={form.estoque}
-                  onChange={(e) =>
-                    setForm({ ...form, estoque: e.target.value })
-                  }
+                  onChange={(e) => setForm({ ...form, estoque: e.target.value })}
                 />
               </div>
             </div>
 
-            {/* Imagens */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="prod-imgs">URLs das Fotos (1 por linha)</Label>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)] hover:underline">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[var(--brand-accent)] hover:underline">
                   <Upload className="h-3.5 w-3.5" />
-                  {uploading ? "Enviando..." : "Enviar arquivo"}
+                  {uploading ? "Enviando..." : "Enviar do computador"}
                   <input
                     type="file"
                     accept="image/*"
@@ -455,15 +515,11 @@ export default function AdminProductsPage() {
                 id="prod-imgs"
                 rows={3}
                 value={form.imagensText}
-                onChange={(e) =>
-                  setForm({ ...form, imagensText: e.target.value })
-                }
-                placeholder="/images/product-conjunto-coroa.jpg&#10;https://picsum.photos/600/800"
+                onChange={(e) => setForm({ ...form, imagensText: e.target.value })}
               />
             </div>
 
-            {/* Tamanhos */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label>Tamanhos disponíveis</Label>
               <div className="flex flex-wrap gap-2">
                 {AVAILABLE_SIZES.map((sz) => {
@@ -476,8 +532,8 @@ export default function AdminProductsPage() {
                       className={cn(
                         "h-9 min-w-[46px] rounded-xl border px-3 text-xs font-bold transition-all cursor-pointer",
                         active
-                          ? "border-transparent bg-rose-gradient text-[#090708]"
-                          : "border-[rgba(226,182,194,0.25)] bg-black text-[#DED0D5]"
+                          ? "border-transparent bg-rose-gradient text-white"
+                          : "border-[rgba(216,117,154,0.28)] bg-white text-[#3B2E34]"
                       )}
                     >
                       {sz}
@@ -487,8 +543,7 @@ export default function AdminProductsPage() {
               </div>
             </div>
 
-            {/* Cores */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <Label>Cores disponíveis</Label>
               <div className="flex flex-wrap gap-2">
                 {PRESET_COLORS.map((color) => {
@@ -499,14 +554,14 @@ export default function AdminProductsPage() {
                       type="button"
                       onClick={() => togglePresetColor(color)}
                       className={cn(
-                        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-all cursor-pointer",
+                        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer",
                         active
-                          ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/15 text-white"
-                          : "border-white/15 bg-black text-[#C2B1B8]"
+                          ? "border-[var(--brand-primary)] bg-[#FFF0F5] text-[#1F171A] font-semibold"
+                          : "border-[rgba(216,117,154,0.22)] bg-white text-[#5A474F]"
                       )}
                     >
                       <span
-                        className="h-3.5 w-3.5 rounded-full border border-white/40"
+                        className="h-3.5 w-3.5 rounded-full border border-black/20"
                         style={{ backgroundColor: color.hex }}
                       />
                       {color.name}
@@ -515,23 +570,22 @@ export default function AdminProductsPage() {
                 })}
               </div>
 
-              {/* Cor personalizada */}
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="color"
                   value={customColorHex}
                   onChange={(e) => setCustomColorHex(e.target.value)}
-                  className="h-10 w-12 cursor-pointer rounded-lg border border-white/20 bg-black p-1"
-                  aria-label="Escolher cor personalizada"
+                  className="h-10 w-12 cursor-pointer rounded-lg border border-[rgba(216,117,154,0.3)] bg-white p-1"
+                  aria-label="Cor personalizada"
                 />
                 <Input
                   value={customColorName}
                   onChange={(e) => setCustomColorName(e.target.value)}
-                  placeholder="Adicionar outra cor (ex.: Vinho)"
-                  className="h-10 flex-1 min-w-[180px]"
+                  placeholder="Outra cor (ex.: Vinho)"
+                  className="h-10 flex-1 min-w-[160px]"
                 />
                 <Button type="button" variant="outline" size="sm" onClick={addCustomColor}>
-                  Adicionar Cor
+                  Adicionar
                 </Button>
               </div>
 
@@ -540,18 +594,14 @@ export default function AdminProductsPage() {
                   {form.cores.map((c) => (
                     <span
                       key={c.name}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1 text-[11px] text-white"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF0F5] px-2.5 py-1 text-[11px] font-medium text-[#1F171A]"
                     >
-                      <span
-                        className="h-2.5 w-2.5 rounded-full border border-white/40"
-                        style={{ backgroundColor: c.hex }}
-                      />
+                      <span className="h-2.5 w-2.5 rounded-full border border-black/20" style={{ backgroundColor: c.hex }} />
                       {c.name}
                       <button
                         type="button"
                         onClick={() => togglePresetColor(c)}
-                        aria-label={`Remover cor ${c.name}`}
-                        className="text-[#9E8B93] hover:text-red-300 cursor-pointer"
+                        className="text-[#6E5D64] hover:text-red-600 cursor-pointer"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -561,16 +611,15 @@ export default function AdminProductsPage() {
               )}
             </div>
 
-            {/* Switches */}
-            <div className="flex flex-wrap gap-6 rounded-2xl border border-white/10 bg-black/40 p-4">
-              <label className="flex items-center gap-3 text-sm text-white cursor-pointer">
+            <div className="flex flex-wrap gap-6 rounded-2xl border border-[rgba(216,117,154,0.16)] bg-[#FFF9FB] p-4">
+              <label className="flex items-center gap-3 text-sm font-medium text-[#1F171A] cursor-pointer">
                 <Switch
                   checked={form.destaque}
                   onCheckedChange={(v) => setForm({ ...form, destaque: v })}
                 />
                 Exibir em Destaques
               </label>
-              <label className="flex items-center gap-3 text-sm text-white cursor-pointer">
+              <label className="flex items-center gap-3 text-sm font-medium text-[#1F171A] cursor-pointer">
                 <Switch
                   checked={form.ativo}
                   onCheckedChange={(v) => setForm({ ...form, ativo: v })}
@@ -580,11 +629,7 @@ export default function AdminProductsPage() {
             </div>
 
             <div className="flex justify-end gap-3 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setModalOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={saving}>

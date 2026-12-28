@@ -32,38 +32,33 @@ export default function AccountPage() {
 
   return (
     <StorefrontShell>
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
         {!user ? (
           <div className="mx-auto max-w-lg rounded-3xl card-emilly p-10 text-center space-y-4">
             <User className="mx-auto h-10 w-10 text-[var(--brand-primary)]" />
-            <h1 className="text-2xl font-bold text-white">
+            <h1 className="text-2xl font-extrabold text-[#1F171A]">
               Entre na sua conta
             </h1>
-            <p className="text-sm text-[#C2B1B8]">
-              Faça login ou cadastre-se para acompanhar seus pedidos e favoritos
-              na Emilly Fitness.
+            <p className="text-sm text-[#6E5D64]">
+              Faça login ou cadastre-se para acompanhar seus pedidos e favoritos.
             </p>
             <div className="flex justify-center gap-3 pt-2">
-              <Button asChild>
-                <Link href="/login">Entrar</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href="/cadastro">Criar Conta</Link>
-              </Button>
+              <Button asChild><Link href="/login">Entrar</Link></Button>
+              <Button asChild variant="outline"><Link href="/cadastro">Criar Conta</Link></Button>
             </div>
           </div>
         ) : (
           <>
             <div className="flex flex-col justify-between gap-4 rounded-3xl card-emilly p-6 sm:flex-row sm:items-center sm:p-8">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-gradient text-xl font-extrabold text-[#090708] shadow-rose-glow">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-gradient text-xl font-extrabold text-white shadow-rose-glow">
                   {user.nome.slice(0, 1).toUpperCase()}
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-white">
+                  <h1 className="text-2xl font-extrabold text-[#1F171A]">
                     Olá, {user.nome}
                   </h1>
-                  <p className="text-sm text-[#C2B1B8]">{user.email}</p>
+                  <p className="text-sm text-[#6E5D64]">{user.email}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -82,37 +77,36 @@ export default function AccountPage() {
               </div>
             </div>
 
-            {/* Pedidos */}
             <section className="space-y-4">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-white">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-[#1F171A]">
                 <Package className="h-5 w-5 text-[var(--brand-primary)]" />
                 Meus Pedidos
               </h2>
               {myOrders.length === 0 ? (
-                <div className="rounded-2xl card-emilly p-8 text-center text-sm text-[#B8A6AD]">
+                <div className="rounded-2xl card-emilly p-8 text-center text-sm text-[#6E5D64]">
                   Você ainda não realizou nenhum pedido com este e-mail.
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {myOrders.map((order) => (
                     <div
                       key={order.id}
-                      className="rounded-2xl card-emilly p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+                      className="rounded-2xl card-emilly p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-white">
+                          <span className="font-bold text-[#1F171A]">
                             {formatOrderCode(order.id)}
                           </span>
                           <Badge variant={STATUS_STYLE[order.status]}>
                             {order.status}
                           </Badge>
                         </div>
-                        <p className="text-xs text-[#B8A6AD]">
+                        <p className="text-xs text-[#6E5D64]">
                           {formatDateBR(order.criado_em)} • {order.endereco}
                         </p>
                       </div>
-                      <span className="text-lg font-extrabold text-[var(--brand-primary)]">
+                      <span className="text-lg font-extrabold text-[var(--brand-accent)]">
                         {formatCurrency(order.total)}
                       </span>
                     </div>
@@ -121,18 +115,17 @@ export default function AccountPage() {
               )}
             </section>
 
-            {/* Favoritos */}
             <section className="space-y-4">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-white">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-[#1F171A]">
                 <Heart className="h-5 w-5 text-[var(--brand-primary)]" />
                 Meus Favoritos ({favoriteProducts.length})
               </h2>
               {favoriteProducts.length === 0 ? (
-                <div className="rounded-2xl card-emilly p-8 text-center text-sm text-[#B8A6AD]">
+                <div className="rounded-2xl card-emilly p-8 text-center text-sm text-[#6E5D64]">
                   Toque no coração de qualquer peça para salvar aqui.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
                   {favoriteProducts.map((p) => (
                     <ProductCard key={p.id} product={p} />
                   ))}

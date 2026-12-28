@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Eye, Heart, ShoppingBag, Sparkles } from "lucide-react";
+import { Heart, MessageCircle, ShoppingBag, Sparkles } from "lucide-react";
 import type { Produto } from "@/types";
 import { useStore } from "@/components/providers/store-provider";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +51,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
       )}
     >
       {/* Imagem */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#120E10]">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#FFF1F6]">
         <Link href={`/produtos/${product.id}`} className="block h-full w-full">
           <img
             src={product.imagens[0] ?? "/images/product-conjunto-coroa.jpg"}
@@ -63,24 +63,29 @@ export function ProductCard({ product, className }: ProductCardProps) {
                 : "object-top"
             )}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/15 opacity-80 transition-opacity group-hover:opacity-95" />
         </Link>
 
         {/* Badges superiores */}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-col gap-1.5">
+        <div className="pointer-events-none absolute left-2 top-2 flex flex-col gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
           {product.destaque && (
-            <Badge variant="solid" className="shadow-rose-glow text-[10px]">
-              <Sparkles className="h-3 w-3" />
+            <Badge
+              variant="solid"
+              className="px-2 py-0.5 text-[9px] shadow-rose-glow sm:px-3 sm:py-1 sm:text-[10px]"
+            >
+              <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
               Destaque
             </Badge>
           )}
           {hasDiscount && (
-            <Badge variant="default" className="backdrop-blur-md text-[10px]">
+            <Badge
+              variant="default"
+              className="bg-white/95 px-2 py-0.5 text-[9px] backdrop-blur-md sm:px-2.5 sm:py-1 sm:text-[10px]"
+            >
               -{discountPct}%
             </Badge>
           )}
           {product.estoque <= 0 && (
-            <Badge variant="destructive" className="text-[10px]">
+            <Badge variant="destructive" className="px-2 py-0.5 text-[9px] sm:text-[10px]">
               Esgotado
             </Badge>
           )}
@@ -91,7 +96,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           type="button"
           onClick={() => toggleWishlist(product.id)}
           aria-label={isFav ? "Remover dos favoritos" : "Favoritar produto"}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-all hover:scale-110 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] cursor-pointer"
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#3B2E34] shadow-sm backdrop-blur-sm transition-all hover:scale-110 hover:text-[var(--brand-accent)] sm:right-3 sm:top-3 sm:h-9 sm:w-9 cursor-pointer"
         >
           <Heart
             className={cn(
@@ -101,34 +106,29 @@ export function ProductCard({ product, className }: ProductCardProps) {
           />
         </button>
 
-        {/* Ação rápida flutuante no hover */}
+        {/* Ação rápida no desktop */}
         {product.estoque > 0 && (
-          <div className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <Button
-              size="sm"
-              className="w-full h-10"
-              onClick={handleQuickAdd}
-            >
+          <div className="hidden sm:block absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <Button size="sm" className="w-full h-10" onClick={handleQuickAdd}>
               <ShoppingBag className="h-4 w-4" />
-              Adicionar Rápido
+              Adicionar à Sacola
             </Button>
           </div>
         )}
       </div>
 
       {/* Conteúdo */}
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--brand-metallic)]">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-1.5">
+          <span className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--brand-accent)]">
             {product.categoria}
           </span>
-          {/* Swatches de cores */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             {product.cores.slice(0, 3).map((color) => (
               <span
                 key={color.name}
                 title={color.name}
-                className="h-3 w-3 rounded-full border border-white/30"
+                className="h-2.5 w-2.5 rounded-full border border-black/20 sm:h-3 sm:w-3"
                 style={{ backgroundColor: color.hex }}
               />
             ))}
@@ -137,33 +137,51 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
         <Link
           href={`/produtos/${product.id}`}
-          className="mt-2 line-clamp-1 text-base font-semibold text-white transition-colors hover:text-[var(--brand-primary)]"
+          className="mt-1.5 line-clamp-2 min-h-[2.4rem] text-sm font-bold leading-snug text-[#1F171A] transition-colors hover:text-[var(--brand-accent)] sm:min-h-0 sm:line-clamp-1 sm:text-base"
         >
           {product.nome}
         </Link>
 
-        <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-xl font-bold text-[var(--brand-primary)]">
+        <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
+          <span className="text-base font-extrabold text-[#1F171A] sm:text-xl">
             {formatCurrency(product.preco)}
           </span>
           {hasDiscount && (
-            <span className="text-xs text-[#8E7B83] line-through">
+            <span className="text-[11px] text-[#9A888F] line-through sm:text-xs">
               {formatCurrency(product.preco_original!)}
             </span>
           )}
         </div>
-        <p className="mt-0.5 text-[11px] text-[#B8A6AD]">
-          {formatCurrency(pixPrice)} no Pix •{" "}
-          {formatInstallment(product.preco, config.shipping.maxInstallments)}
+        <p className="mt-0.5 text-[10px] text-[#6E5D64] sm:text-[11px]">
+          <strong className="text-[var(--brand-accent)]">
+            {formatCurrency(pixPrice)}
+          </strong>{" "}
+          no Pix
+          <span className="hidden sm:inline">
+            {" "}• {formatInstallment(product.preco, config.shipping.maxInstallments)}
+          </span>
         </p>
 
-        <div className="mt-4 pt-3 border-t border-[rgba(226,182,194,0.12)]">
-          <Button asChild variant="outline" size="sm" className="w-full h-10">
-            <Link href={`/produtos/${product.id}`}>
-              <Eye className="h-4 w-4" />
-              Ver Detalhes
-            </Link>
+        <div className="mt-3 pt-2.5 border-t border-[rgba(216,117,154,0.14)] flex gap-1.5 sm:mt-4 sm:pt-3">
+          <Button
+            asChild
+            variant="secondary"
+            size="sm"
+            className="flex-1 h-9 px-2 text-xs sm:h-10"
+          >
+            <Link href={`/produtos/${product.id}`}>Ver Detalhes</Link>
           </Button>
+          {product.estoque > 0 && (
+            <Button
+              size="icon"
+              variant="whatsapp"
+              aria-label={`Pedir ${product.nome} na sacola`}
+              onClick={handleQuickAdd}
+              className="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
+            >
+              <MessageCircle className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
     </article>

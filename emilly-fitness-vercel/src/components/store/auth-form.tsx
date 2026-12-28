@@ -14,16 +14,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cadastro" }) {
   const router = useRouter();
-  const { signIn, signUp, supabaseEnabled } = useStore();
+  const { signIn, signUp } = useStore();
 
   const [tab, setTab] = useState<string>(defaultTab);
   const [loading, setLoading] = useState(false);
 
-  // Login
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
-
-  // Cadastro
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
@@ -59,20 +56,15 @@ export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cad
   };
 
   return (
-    <div className="relative mx-auto flex min-h-[calc(100vh-140px)] max-w-md items-center px-4 py-12">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-16 h-72 w-72 -translate-x-1/2 rounded-full bg-[var(--brand-primary)]/18 blur-[110px]"
-      />
-
-      <div className="relative w-full rounded-3xl card-emilly p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col items-center text-center space-y-3">
+    <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-md items-center px-4 py-10">
+      <div className="w-full rounded-3xl card-emilly p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col items-center text-center space-y-2.5">
           <BrandLogo size="lg" showText={false} href="/" />
           <div>
-            <h1 className="text-2xl font-extrabold text-white">
+            <h1 className="text-2xl font-extrabold text-[#1F171A]">
               Emilly <span className="text-rose-metallic">Fitness</span>
             </h1>
-            <p className="mt-1 text-xs text-[#C2B1B8]">
+            <p className="mt-1 text-xs text-[#6E5D64]">
               Acesse sua conta para acompanhar pedidos e favoritos
             </p>
           </div>
@@ -86,7 +78,7 @@ export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cad
 
           <TabsContent value="login">
             <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="login-email">E-mail</Label>
                 <div className="relative">
                   <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-primary)]" />
@@ -102,7 +94,7 @@ export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cad
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="login-password">Senha</Label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-primary)]" />
@@ -126,7 +118,7 @@ export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cad
 
           <TabsContent value="cadastro">
             <form onSubmit={handleRegister} className="space-y-4">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="reg-name">Nome completo</Label>
                 <div className="relative">
                   <User className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-primary)]" />
@@ -141,7 +133,7 @@ export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cad
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="reg-email">E-mail</Label>
                 <div className="relative">
                   <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-primary)]" />
@@ -157,7 +149,7 @@ export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cad
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="reg-password">Senha (mín. 6 caracteres)</Label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-primary)]" />
@@ -182,18 +174,10 @@ export function AuthForm({ defaultTab = "login" }: { defaultTab?: "login" | "cad
           </TabsContent>
         </Tabs>
 
-        {!supabaseEnabled && (
-          <p className="rounded-xl border border-[rgba(226,182,194,0.2)] bg-[#141012] p-3 text-center text-[11px] leading-relaxed text-[#C2B1B8]">
-            Modo demonstração local ativo. Conecte o Supabase no{" "}
-            <code className="text-[var(--brand-primary)]">.env.local</code> para
-            autenticação em nuvem.
-          </p>
-        )}
-
-        <div className="border-t border-[rgba(226,182,194,0.14)] pt-4 text-center">
+        <div className="border-t border-[rgba(216,117,154,0.14)] pt-4 text-center">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--brand-metallic)] hover:text-[var(--brand-primary)]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-accent)] hover:underline"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             É administradora? Acessar Painel Admin

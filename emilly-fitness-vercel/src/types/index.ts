@@ -1,7 +1,5 @@
 /**
  * Tipos centrais do domínio Emilly Fitness | Moda Fitness.
- * Os nomes das propriedades de Produto, Pedido, ItemPedido e Configuracao
- * seguem fielmente as colunas criadas no banco Supabase.
  */
 
 export interface ProductColor {
@@ -76,15 +74,16 @@ export interface HomeConfig {
   ctaTitle: string;
   ctaSubtitle: string;
   announcementText: string;
+  whatsappGreeting: string;
 }
 
 export interface ThemeConfig {
-  primary: string;    // Rosa Dourado Claro (#F8C8DC)
-  secondary: string;  // Rosa Dourado Médio (#F0B8D0)
-  accent: string;     // Rosa Dourado Vibrante (#E8A8C0)
+  primary: string;    // Rosa Dourado vibrante p/ botões (#D8759A)
+  secondary: string;  // Rosa Dourado médio (#E8A8C0)
+  accent: string;     // Rosa profundo (#C95B86)
   metallic: string;   // Rosa Metálico (#E2B6C2)
-  background: string; // Preto (#000000)
-  surface: string;    // Superfície escura (#0B090A)
+  background: string; // Fundo claro (#FFF9FB)
+  surface: string;    // Fundo de cards (#FFFFFF)
 }
 
 export interface StoreInfoConfig {
@@ -102,6 +101,7 @@ export interface StoreInfoConfig {
   youtube: string;
   exchangePolicy: string;
   deliveryInfo: string;
+  whatsappOrderNote: string;
 }
 
 export interface ShippingConfig {
@@ -123,16 +123,33 @@ export interface TestimonialItem {
   product: string;
 }
 
+export interface CategoryShowcase {
+  name: string;
+  description: string;
+  image: string;
+  badge?: string;
+}
+
+export interface CouponItem {
+  id: string;
+  code: string;
+  percent: number;
+  active: boolean;
+  description?: string;
+}
+
 export interface SiteConfig {
   home: HomeConfig;
   theme: ThemeConfig;
   store: StoreInfoConfig;
   shipping: ShippingConfig;
   testimonials: TestimonialItem[];
+  categories: CategoryShowcase[];
+  coupons: CouponItem[];
 }
 
 export interface CartItem {
-  key: string; // produto_id + tamanho + cor
+  key: string;
   produto_id: string;
   nome: string;
   preco: number;
@@ -149,11 +166,4 @@ export interface AuthUser {
   email: string;
   nome: string;
   role: "cliente" | "admin";
-}
-
-export interface CategoryShowcase {
-  name: string;
-  description: string;
-  image: string;
-  badge?: string;
 }

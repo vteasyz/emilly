@@ -6,8 +6,12 @@ import {
   AlertTriangle,
   ArrowRight,
   DollarSign,
+  MessageCircle,
   Package,
+  Palette,
+  Plus,
   ShoppingBag,
+  Tag,
   TrendingUp,
 } from "lucide-react";
 import {
@@ -22,7 +26,12 @@ import { useStore } from "@/components/providers/store-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency, formatDateBR, formatOrderCode } from "@/lib/utils";
+import {
+  buildWhatsAppUrl,
+  formatCurrency,
+  formatDateBR,
+  formatOrderCode,
+} from "@/lib/utils";
 import type { OrderStatus } from "@/types";
 
 const STATUS_BADGE: Record<
@@ -37,24 +46,25 @@ const STATUS_BADGE: Record<
 };
 
 export default function AdminDashboardPage() {
-  const { products, orders, supabaseEnabled, dbConnected } = useStore();
+  const { products, orders, config } = useStore();
 
   const stats = useMemo(() => {
     const validOrders = orders.filter((o) => o.status !== "cancelado");
     const totalSales = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
     const pendingCount = orders.filter((o) => o.status === "pendente").length;
     const lowStock = products.filter((p) => p.estoque <= 10);
+    const activeCoupons = config.coupons.filter((c) => c.active).length;
     return {
       totalSales,
       orderCount: orders.length,
       pendingCount,
       productCount: products.length,
       lowStock,
+      activeCoupons,
       avgTicket: validOrders.length > 0 ? totalSales / validOrders.length : 0,
     };
-  }, [orders, products]);
+  }, [orders, products, config.coupons]);
 
-  // Dados agregados por status para o gráfico
   const salesByStatus = useMemo(() => {
     const labels: { key: OrderStatus; label: string }[] = [
       { key: "pendente", label: "Pendente" },
@@ -74,187 +84,176 @@ export default function AdminDashboardPage() {
   }, [orders]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--brand-primary)]">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--brand-accent)]">
             Visão Geral
           </p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1F171A] sm:text-3xl">
             Dashboard <span className="text-rose-metallic">Emilly Fitness</span>
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild size="sm">
-            <Link href="/admin/produtos">Gerenciar Produtos</Link>
+            <Link href="/admin/produtos">
+              <Plus className="h-4 w-4" />
+              Novo Produto
+            </Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/personalizar">Personalizar Loja</Link>
+            <Link href="/admin/personalizar">
+              <Palette className="h-4 w-4" />
+              Personalizar Site
+            </Link>
           </Button>
         </div>
       </div>
 
-      {(!supabaseEnabled || !dbConnected) && (
-        <div className="rounded-2xl border border-[var(--brand-primary)]/35 bg-[var(--brand-primary)]/8 p-5 text-sm leading-relaxed text-[#EDE2E6]">
-          {!supabaseEnabled ? (
-            <>
-              <p className="font-bold text-[var(--brand-primary)]">
-                Modo Demonstração Local ativo
-              </p>
-              <p className="mt-1 text-xs text-[#C9B8BF]">
-                As alterações feitas aqui ficam salvas apenas neste navegador.
-                Para que produtos, tema, banners e pedidos funcionem ao vivo
-                para todos os clientes na Vercel, configure{" "}
-                <code className="text-white">NEXT_PUBLIC_SUPABASE_URL</code> e{" "}
-                <code className="text-white">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-                e execute <code className="text-white">supabase/schema.sql</code>{" "}
-                + <code className="text-white">supabase/seed.sql</code> no
-                Supabase.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="font-bold text-amber-300">
-                Supabase conectado, aguardando tabelas
-              </p>
-              <p className="mt-1 text-xs text-[#C9B8BF]">
-                Execute os arquivos{" "}
-                <code className="text-white">supabase/schema.sql</code> e{" "}
-                <code className="text-white">supabase/seed.sql</code> no SQL
-                Editor do seu projeto Supabase e clique em{" "}
-                <strong className="text-white">Sincronizar</strong>.
-              </p>
-            </>
-          )}
-        </div>
-      )}
+      {/* Atalhos rápidos */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link href="/admin/produtos" className="rounded-2xl card-emilly p-4 flex items-center gap-3 hover:-translate-y-0.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F5] text-[var(--brand-accent)]">
+            <Package className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-[#1F171A]">Produtos</p>
+            <p className="truncate text-xs text-[#6E5D64]">Editar catálogo</p>
+          </div>
+        </Link>
+        <Link href="/admin/pedidos" className="rounded-2xl card-emilly p-4 flex items-center gap-3 hover:-translate-y-0.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <MessageCircle className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-[#1F171A]">WhatsApp</p>
+            <p className="truncate text-xs text-[#6E5D64]">{stats.pendingCount} pendentes</p>
+          </div>
+        </Link>
+        <Link href="/admin/personalizar" className="rounded-2xl card-emilly p-4 flex items-center gap-3 hover:-translate-y-0.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F5] text-[var(--brand-accent)]">
+            <Palette className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-[#1F171A]">Aparência</p>
+            <p className="truncate text-xs text-[#6E5D64]">Cores e banners</p>
+          </div>
+        </Link>
+        <Link href="/admin/personalizar" className="rounded-2xl card-emilly p-4 flex items-center gap-3 hover:-translate-y-0.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF0F5] text-[var(--brand-accent)]">
+            <Tag className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-[#1F171A]">Cupons</p>
+            <p className="truncate text-xs text-[#6E5D64]">{stats.activeCoupons} ativos</p>
+          </div>
+        </Link>
+      </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#B8A6AD]">
-                Total de Vendas
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E5D64]">
+                Total em Pedidos
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/15 text-[var(--brand-primary)]">
-                <DollarSign className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F5] text-[var(--brand-accent)]">
+                <DollarSign className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-extrabold text-rose-metallic">
+            <p className="mt-3 text-xl font-extrabold text-rose-metallic sm:text-2xl">
               {formatCurrency(stats.totalSales)}
             </p>
-            <p className="mt-1 text-xs text-[#9E8B93]">
+            <p className="mt-1 text-xs text-[#6E5D64]">
               Ticket médio: {formatCurrency(stats.avgTicket)}
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#B8A6AD]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E5D64]">
                 Pedidos
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/15 text-[var(--brand-primary)]">
-                <ShoppingBag className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F5] text-[var(--brand-accent)]">
+                <ShoppingBag className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-extrabold text-white">
+            <p className="mt-3 text-xl font-extrabold text-[#1F171A] sm:text-2xl">
               {stats.orderCount}
             </p>
-            <p className="mt-1 text-xs text-amber-300">
-              {stats.pendingCount} aguardando pagamento
+            <p className="mt-1 text-xs text-amber-700 font-medium">
+              {stats.pendingCount} aguardando atendimento
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#B8A6AD]">
-                Produtos Cadastrados
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E5D64]">
+                Produtos
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/15 text-[var(--brand-primary)]">
-                <Package className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0F5] text-[var(--brand-accent)]">
+                <Package className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-extrabold text-white">
+            <p className="mt-3 text-xl font-extrabold text-[#1F171A] sm:text-2xl">
               {stats.productCount}
             </p>
-            <p className="mt-1 text-xs text-[#9E8B93]">
-              {products.filter((p) => p.destaque).length} marcados em destaque
+            <p className="mt-1 text-xs text-[#6E5D64]">
+              {products.filter((p) => p.destaque).length} em destaque
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#B8A6AD]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E5D64]">
                 Estoque Baixo
               </span>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
-                <AlertTriangle className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                <AlertTriangle className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-4 text-2xl font-extrabold text-white">
+            <p className="mt-3 text-xl font-extrabold text-[#1F171A] sm:text-2xl">
               {stats.lowStock.length}
             </p>
-            <p className="mt-1 text-xs text-[#9E8B93]">
-              Peças com 10 ou menos un.
+            <p className="mt-1 text-xs text-[#6E5D64]">
+              Até 10 unidades
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Gráfico + Estoque baixo */}
+      {/* Gráfico + Estoque */}
       <div className="grid gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-7">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-[var(--brand-primary)]" />
-                Faturamento por Status
-              </CardTitle>
-              <p className="mt-1 text-xs text-[#B8A6AD]">
-                Distribuição dos valores dos pedidos cadastrados
-              </p>
-            </div>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-[var(--brand-primary)]" />
+              Valores por Status
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64 w-full">
+            <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={salesByStatus}>
-                  <XAxis
-                    dataKey="name"
-                    stroke="#9E8B93"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis
-                    stroke="#9E8B93"
-                    fontSize={12}
-                    tickLine={false}
-                    axisLine={false}
-                    tickFormatter={(v) => `R$${v}`}
-                  />
+                  <XAxis dataKey="name" stroke="#6E5D64" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#6E5D64" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `R$${v}`} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#141012",
-                      border: "1px solid rgba(248,200,220,0.3)",
+                      backgroundColor: "#FFFFFF",
+                      border: "1px solid rgba(216,117,154,0.3)",
                       borderRadius: "12px",
-                      color: "#fff",
+                      color: "#1F171A",
                     }}
                     formatter={(val) => [formatCurrency(Number(val)), "Total"]}
                   />
-                  <Bar
-                    dataKey="total"
-                    fill="#E8A8C0"
-                    radius={[10, 10, 0, 0]}
-                    maxBarSize={56}
-                  />
+                  <Bar dataKey="total" fill="#D8759A" radius={[10, 10, 0, 0]} maxBarSize={56} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -264,31 +263,29 @@ export default function AdminDashboardPage() {
         <Card className="xl:col-span-5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-300" />
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
               Atenção no Estoque
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-2.5">
             {stats.lowStock.length === 0 ? (
-              <p className="text-sm text-[#B8A6AD]">
+              <p className="text-sm text-[#6E5D64]">
                 Todos os produtos estão com estoque confortável.
               </p>
             ) : (
               stats.lowStock.slice(0, 5).map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 p-3"
+                  className="flex items-center gap-3 rounded-xl border border-[rgba(216,117,154,0.14)] bg-[#FFF9FB] p-2.5"
                 >
                   <img
                     src={p.imagens[0] ?? "/images/product-conjunto-coroa.jpg"}
                     alt={p.nome}
-                    className="h-11 w-11 rounded-lg object-cover"
+                    className="h-11 w-10 rounded-lg object-cover object-top"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-white">
-                      {p.nome}
-                    </p>
-                    <p className="text-xs text-[#9E8B93]">{p.categoria}</p>
+                    <p className="truncate text-sm font-bold text-[#1F171A]">{p.nome}</p>
+                    <p className="text-xs text-[#6E5D64]">{p.categoria}</p>
                   </div>
                   <Badge variant={p.estoque === 0 ? "destructive" : "warning"}>
                     {p.estoque} un.
@@ -313,45 +310,59 @@ export default function AdminDashboardPage() {
         </CardHeader>
         <CardContent>
           {orders.length === 0 ? (
-            <p className="text-sm text-[#B8A6AD]">
-              Nenhum pedido registrado ainda.
+            <p className="text-sm text-[#6E5D64]">
+              Assim que uma cliente clicar em &ldquo;Enviar Pedido no WhatsApp&rdquo;,
+              o pedido aparecerá aqui automaticamente.
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] text-left text-sm">
-                <thead className="border-b border-[rgba(226,182,194,0.16)] text-xs uppercase tracking-wider text-[#B8A6AD]">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="border-b border-[rgba(216,117,154,0.16)] text-xs uppercase tracking-wider text-[#6E5D64]">
                   <tr>
                     <th className="pb-3 pr-4">Código</th>
                     <th className="pb-3 pr-4">Cliente</th>
                     <th className="pb-3 pr-4">Data</th>
                     <th className="pb-3 pr-4">Status</th>
-                    <th className="pb-3 text-right">Total</th>
+                    <th className="pb-3 pr-4 text-right">Total</th>
+                    <th className="pb-3 text-right">WhatsApp</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/8">
+                <tbody className="divide-y divide-[rgba(216,117,154,0.12)]">
                   {orders.slice(0, 6).map((order) => (
-                    <tr key={order.id} className="hover:bg-white/[0.02]">
-                      <td className="py-3.5 pr-4 font-semibold text-[var(--brand-primary)]">
+                    <tr key={order.id} className="hover:bg-[#FFF9FB]">
+                      <td className="py-3 pr-4 font-bold text-[var(--brand-accent)]">
                         {formatOrderCode(order.id)}
                       </td>
-                      <td className="py-3.5 pr-4">
-                        <p className="font-medium text-white">
-                          {order.cliente_nome}
-                        </p>
-                        <p className="text-xs text-[#9E8B93]">
-                          {order.cliente_email}
-                        </p>
+                      <td className="py-3 pr-4">
+                        <p className="font-semibold text-[#1F171A]">{order.cliente_nome}</p>
+                        <p className="text-xs text-[#6E5D64]">{order.cliente_telefone || order.cliente_email}</p>
                       </td>
-                      <td className="py-3.5 pr-4 text-xs text-[#C2B1B8]">
+                      <td className="py-3 pr-4 text-xs text-[#5A474F]">
                         {formatDateBR(order.criado_em)}
                       </td>
-                      <td className="py-3.5 pr-4">
-                        <Badge variant={STATUS_BADGE[order.status]}>
-                          {order.status}
-                        </Badge>
+                      <td className="py-3 pr-4">
+                        <Badge variant={STATUS_BADGE[order.status]}>{order.status}</Badge>
                       </td>
-                      <td className="py-3.5 text-right font-bold text-white">
+                      <td className="py-3 pr-4 text-right font-bold text-[#1F171A]">
                         {formatCurrency(order.total)}
+                      </td>
+                      <td className="py-3 text-right">
+                        {order.cliente_telefone && (
+                          <a
+                            href={buildWhatsAppUrl(
+                              order.cliente_telefone,
+                              `Olá, ${order.cliente_nome}! 💕 Sobre o seu pedido ${formatOrderCode(
+                                order.id
+                              )} na Emilly Fitness (${formatCurrency(order.total)}):`
+                            )}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-50 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            Chamar
+                          </a>
+                        )}
                       </td>
                     </tr>
                   ))}

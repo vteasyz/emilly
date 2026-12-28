@@ -80,3 +80,101 @@ export function maskPhone(value: string): string {
   }
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
+
+/**
+ * Monta link oficial wa.me limpando caracteres não numéricos.
+ */
+export function buildWhatsAppUrl(phone: string, message: string): string {
+  const clean = phone.replace(/\D/g, "");
+  const fullPhone =
+    clean.length >= 12 ? clean : clean.length >= 10 ? `55${clean}` : clean;
+  return `https://wa.me/${fullPhone}?text=${encodeURIComponent(message)}`;
+}
+
+export interface WhatsAppOrderMessageInput {
+  storeName: string;
+  orderCode?: string;
+  customerName?: string;
+  customerPhone?: string;
+  address?: string;
+  cep?: string;
+  paymentMethod?: string;
+  shippingLabel?: string;
+  shippingCost?: number;
+  discount?: number;
+  couponCode?: string;
+  subtotal: number;
+  total: number;
+  note?: string;
+  items: {
+    nome: string;
+    tamanho: string;
+    cor: string;
+    quantidade: number;
+    preco: number;
+  }[];
+}
+
+/**
+ * Formata uma mensagem profissional e fácil de ler para envio do pedido no WhatsApp.
+ */
+export function formatWhatsAppOrderMessage(
+  input: WhatsAppOrderMessageInput
+): string {
+  const lines: string[] = [];
+  lines.push(`Olá, *${input.storeName}*! 💕`);
+  if (input.orderCode) {
+    lines.push(`Acabei de montar o pedido *${input.orderCode}* no site:`);
+  } else {
+    lines.push(`Quero finalizar meu pedido pelo atendimento:`);
+  }
+  lines.push("");
+  lines.push("🛍️ *ITENS DO PEDIDO*");
+  for (const item of input.items) {
+    lines.push(
+      `• ${item.quantidade}x ${item.nome} — Tam: *${item.tamanho}* | Cor: *${item.cor}* — ${formatCurrency(
+        item.preco * item.quantidade
+      )}`
+    );
+  }
+  lines.push("");
+  lines.push(`Subtotal: ${formatCurrency(input.subtotal)}`);
+  if (input.shippingLabel) {
+    const costText =
+      !input.shippingCost || input.shippingCost === 0
+        ? "GRÁTIS"
+        : formatCurrency(input.shippingCost);
+    lines.push(`Frete (${input.shippingLabel}): ${costText}`);
+  }
+  if (input.discount && input.discount > 0) {
+    lines.push(
+      `Desconto${input.couponCode ? ` (${input.couponCode})` : ""}: -${formatCurrency(
+        input.discount
+      )}`
+    );
+  }
+  lines.push(`*TOTAL: ${formatCurrency(input.total)}*`);
+  lines.push("");
+
+  if (input.customerName || input.address || input.paymentMethod) {
+    lines.push("📋 *DADOS PARA ATENDIMENTO*");
+    if (input.customerName) lines.push(`Nome: ${input.customerName}`);
+    if (input.customerPhone) lines.push(`WhatsApp: ${input.customerPhone}`);
+    if (input.address) {
+      lines.push(
+        `Endereço: ${input.address}${input.cep ? ` (CEP ${input.cep})` : ""}`
+      );
+    }
+    if (input.paymentMethod) {
+      lines.push(`Forma de pagamento preferida: *${input.paymentMethod}*`);
+    }
+    lines.push("");
+  }
+
+  lines.push(
+    input.note ||
+      "Pode confirmar a disponibilidade e os próximos passos para concluir? Obrigada! ✨"
+  );
+  return lines.join("\n");
+}
+

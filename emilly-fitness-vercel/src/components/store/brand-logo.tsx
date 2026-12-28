@@ -18,14 +18,14 @@ export function BrandLogo({
     size === "sm"
       ? "h-9 w-9"
       : size === "lg"
-      ? "h-14 w-14"
-      : "h-11 w-11";
+      ? "h-12 w-12 sm:h-14 sm:w-14"
+      : "h-9 w-9 sm:h-11 sm:w-11";
 
   const content = (
-    <div className={cn("inline-flex items-center gap-3 group", className)}>
+    <div className={cn("inline-flex items-center gap-2.5 sm:gap-3 group", className)}>
       <div
         className={cn(
-          "relative shrink-0 overflow-hidden rounded-full border border-[var(--brand-primary)]/50 bg-black p-[1.5px] shadow-[0_0_20px_-4px_rgba(248,200,220,0.45)] transition-transform duration-300 group-hover:scale-105",
+          "relative shrink-0 overflow-hidden rounded-full border-2 border-[var(--brand-secondary)] bg-black p-[1px] shadow-rose-glow transition-transform duration-300 group-hover:scale-105",
           imgSize
         )}
       >
@@ -39,13 +39,13 @@ export function BrandLogo({
         <div className="flex flex-col leading-none">
           <span
             className={cn(
-              "font-bold tracking-tight text-rose-metallic",
-              size === "sm" ? "text-base" : size === "lg" ? "text-2xl" : "text-lg"
+              "font-extrabold tracking-tight text-rose-metallic",
+              size === "sm" ? "text-base" : size === "lg" ? "text-xl sm:text-2xl" : "text-base sm:text-lg"
             )}
           >
             Emilly Fitness
           </span>
-          <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.26em] text-[var(--brand-metallic)]">
+          <span className="mt-0.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8E707C]">
             Moda Fitness
           </span>
         </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   Check,
@@ -10,6 +10,7 @@ import {
   ChevronRight,
   CreditCard,
   Heart,
+  MessageCircle,
   Minus,
   Plus,
   RefreshCw,
@@ -19,7 +20,6 @@ import {
   Sparkles,
   Star,
   Truck,
-  Zap,
 } from "lucide-react";
 import { useStore } from "@/components/providers/store-provider";
 import { ProductCard } from "@/components/store/product-card";
@@ -35,16 +35,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  buildWhatsAppUrl,
   calculatePixPrice,
   cn,
   formatCurrency,
   formatInstallment,
+  formatWhatsAppOrderMessage,
   maskCep,
 } from "@/lib/utils";
 
 export function ProductDetailView() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const { products, config, addToCart, wishlist, toggleWishlist } = useStore();
 
   const product = products.find((p) => p.id === params.id);
@@ -64,8 +65,8 @@ export function ProductDetailView() {
   if (!product) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-24 text-center">
-        <h1 className="text-3xl font-bold text-white">Produto não encontrado</h1>
-        <p className="mt-3 text-[#C2B1B8]">
+        <h1 className="text-3xl font-bold text-[#1F171A]">Produto não encontrado</h1>
+        <p className="mt-3 text-[#6E5D64]">
           Esta peça pode ter saído de linha ou sido movida.
         </p>
         <Button asChild className="mt-6">
@@ -89,8 +90,6 @@ export function ProductDetailView() {
     product.cores.some((c) => c.name === selectedColorInput)
       ? selectedColorInput
       : (product.cores[0]?.name ?? "Preto Absoluto");
-  const setSelectedSize = (sz: string) => setSelectedSizeInput(sz);
-  const setSelectedColorName = (cl: string) => setSelectedColorInput(cl);
   const currentColor = product.cores.find((c) => c.name === selectedColorName) ??
     product.cores[0] ?? { name: "Preto Absoluto", hex: "#111111" };
   const isFav = wishlist.includes(product.id);
@@ -101,6 +100,25 @@ export function ProductDetailView() {
     config.shipping.pixDiscountPercent
   );
 
+  const directWaUrl = buildWhatsAppUrl(
+    config.store.whatsapp,
+    formatWhatsAppOrderMessage({
+      storeName: config.store.storeName,
+      subtotal: product.preco * qty,
+      total: product.preco * qty,
+      note: config.store.whatsappOrderNote,
+      items: [
+        {
+          nome: product.nome,
+          tamanho: selectedSize,
+          cor: currentColor.name,
+          quantidade: qty,
+          preco: product.preco,
+        },
+      ],
+    })
+  );
+
   const related = products
     .filter(
       (p) =>
@@ -109,15 +127,6 @@ export function ProductDetailView() {
         p.categoria === product.categoria
     )
     .slice(0, 4);
-
-  const handleAddToCart = () => {
-    addToCart(product, selectedSize, currentColor, qty, true);
-  };
-
-  const handleBuyNow = () => {
-    addToCart(product, selectedSize, currentColor, qty, false);
-    router.push("/carrinho?checkout=1");
-  };
 
   const handleCepCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,64 +142,46 @@ export function ProductDetailView() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-      {/* Breadcrumb */}
-      <nav className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#B8A6AD]">
-        <Link href="/" className="hover:text-[var(--brand-primary)]">
-          Início
-        </Link>
+    <div className="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6 sm:py-10 lg:px-8 lg:pb-12">
+      <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#6E5D64]">
+        <Link href="/" className="hover:text-[var(--brand-accent)]">Início</Link>
         <span>/</span>
-        <Link href="/produtos" className="hover:text-[var(--brand-primary)]">
-          Produtos
-        </Link>
+        <Link href="/produtos" className="hover:text-[var(--brand-accent)]">Produtos</Link>
         <span>/</span>
-        <Link
-          href={`/produtos?categoria=${encodeURIComponent(product.categoria)}`}
-          className="hover:text-[var(--brand-primary)]"
-        >
-          {product.categoria}
-        </Link>
-        <span>/</span>
-        <span className="text-white font-medium truncate">{product.nome}</span>
+        <span className="truncate font-semibold text-[#1F171A]">{product.nome}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-12">
-        {/* Galeria de Fotos */}
-        <div className="space-y-4 lg:col-span-6">
-          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-3xl border border-[rgba(226,182,194,0.22)] bg-[#100C0E] shadow-rose-soft">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+        {/* Galeria */}
+        <div className="space-y-3 lg:col-span-6">
+          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-3xl border border-[rgba(216,117,154,0.2)] bg-[#FFF0F5] shadow-rose-soft">
             <img
               src={images[safeImgIndex] ?? images[0]}
               alt={`${product.nome} - foto ${safeImgIndex + 1}`}
-              className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+              className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-105"
             />
-
             {hasDiscount && (
-              <Badge variant="solid" className="absolute left-4 top-4 shadow-rose-glow">
+              <Badge variant="solid" className="absolute left-3.5 top-3.5 shadow-rose-glow">
                 Oferta Especial
               </Badge>
             )}
-
             {images.length > 1 && (
               <>
                 <button
                   type="button"
                   aria-label="Foto anterior"
                   onClick={() =>
-                    setActiveImgIndex(
-                      (i) => (i - 1 + images.length) % images.length
-                    )
+                    setActiveImgIndex((i) => (i - 1 + images.length) % images.length)
                   }
-                  className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white backdrop-blur-md transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] cursor-pointer"
+                  className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#1F171A] shadow-md hover:text-[var(--brand-accent)] cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
                 <button
                   type="button"
                   aria-label="Próxima foto"
-                  onClick={() =>
-                    setActiveImgIndex((i) => (i + 1) % images.length)
-                  }
-                  className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white backdrop-blur-md transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] cursor-pointer"
+                  onClick={() => setActiveImgIndex((i) => (i + 1) % images.length)}
+                  className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#1F171A] shadow-md hover:text-[var(--brand-accent)] cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -199,7 +190,7 @@ export function ProductDetailView() {
           </div>
 
           {images.length > 1 && (
-            <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
               {images.map((img, idx) => (
                 <button
                   key={`${img}-${idx}`}
@@ -215,7 +206,7 @@ export function ProductDetailView() {
                   <img
                     src={img}
                     alt={`${product.nome} miniatura ${idx + 1}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </button>
               ))}
@@ -224,91 +215,85 @@ export function ProductDetailView() {
         </div>
 
         {/* Informações & Compra */}
-        <div className="space-y-6 lg:col-span-6">
-          <div className="space-y-3">
+        <div className="space-y-5 lg:col-span-6">
+          <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant="default">{product.categoria}</Badge>
-              <div className="flex items-center gap-1.5 text-xs text-[var(--brand-primary)]">
+              <div className="flex items-center gap-1 text-xs">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
                     key={i}
-                    className="h-3.5 w-3.5 fill-[var(--brand-primary)]"
+                    className="h-3.5 w-3.5 fill-[var(--brand-primary)] text-[var(--brand-primary)]"
                   />
                 ))}
-                <span className="ml-1 text-[#C2B1B8]">(4.9)</span>
+                <span className="ml-1 font-medium text-[#6E5D64]">(4.9)</span>
               </div>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1F171A] sm:text-4xl">
               {product.nome}
             </h1>
 
-            <div className="flex items-center gap-2 text-xs">
-              {product.estoque > 0 ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 font-semibold text-emerald-300">
-                  <Check className="h-3.5 w-3.5" />
-                  {product.estoque <= 5
-                    ? `Últimas ${product.estoque} unidades em estoque!`
-                    : "Disponível em estoque"}
-                </span>
-              ) : (
-                <Badge variant="destructive">Temporariamente esgotado</Badge>
-              )}
-            </div>
+            {product.estoque > 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <Check className="h-3.5 w-3.5" />
+                {product.estoque <= 5
+                  ? `Últimas ${product.estoque} unidades!`
+                  : "Pronta entrega"}
+              </span>
+            ) : (
+              <Badge variant="destructive">Temporariamente esgotado</Badge>
+            )}
           </div>
 
           {/* Preço */}
-          <div className="rounded-2xl border border-[rgba(226,182,194,0.2)] bg-[#100C0E] p-5 space-y-2">
-            <div className="flex items-baseline gap-3">
-              <span className="text-4xl font-extrabold text-rose-metallic">
+          <div className="rounded-2xl border border-[rgba(216,117,154,0.22)] bg-white p-4 sm:p-5 space-y-1.5 shadow-sm">
+            <div className="flex items-baseline gap-2.5">
+              <span className="text-3xl font-extrabold text-[#1F171A] sm:text-4xl">
                 {formatCurrency(product.preco)}
               </span>
               {hasDiscount && (
-                <span className="text-base text-[#8E7B83] line-through">
+                <span className="text-sm text-[#9A888F] line-through sm:text-base">
                   {formatCurrency(product.preco_original!)}
                 </span>
               )}
             </div>
-            <p className="flex items-center gap-1.5 text-sm font-medium text-[var(--brand-primary)]">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-[var(--brand-accent)]">
               <Sparkles className="h-4 w-4" />
-              {formatCurrency(pixPrice)} no Pix ({config.shipping.pixDiscountPercent}% de desconto)
+              {formatCurrency(pixPrice)} no Pix ({config.shipping.pixDiscountPercent}% OFF)
             </p>
-            <p className="flex items-center gap-1.5 text-xs text-[#C2B1B8]">
+            <p className="flex items-center gap-1.5 text-xs text-[#6E5D64]">
               <CreditCard className="h-3.5 w-3.5" />
               ou {formatInstallment(product.preco, config.shipping.maxInstallments)}
             </p>
           </div>
 
-          {/* Descrição completa */}
-          <p className="text-sm leading-relaxed text-[#DDD0D5] sm:text-base">
+          <p className="text-sm leading-relaxed text-[#4A3B41] sm:text-base">
             {product.descricao}
           </p>
 
-          {/* Seletor de Cor */}
-          <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#DECED4]">
-              Cor:{" "}
-              <span className="text-[var(--brand-primary)]">
-                {currentColor.name}
-              </span>
+          {/* Cor */}
+          <div className="space-y-2.5">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5A474F]">
+              Cor: <span className="text-[var(--brand-accent)]">{currentColor.name}</span>
             </p>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {product.cores.map((color) => {
                 const active = color.name === currentColor.name;
                 return (
                   <button
                     key={color.name}
                     type="button"
-                    onClick={() => setSelectedColorName(color.name)}
+                    onClick={() => setSelectedColorInput(color.name)}
                     className={cn(
-                      "flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition-all cursor-pointer",
+                      "flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer",
                       active
-                        ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/15 text-white shadow-rose-glow"
-                        : "border-[rgba(226,182,194,0.22)] bg-[#0E0B0D] text-[#C9B8BF] hover:border-[var(--brand-primary)]/60"
+                        ? "border-[var(--brand-primary)] bg-[#FFF0F5] text-[#1F171A] shadow-sm"
+                        : "border-[rgba(216,117,154,0.22)] bg-white text-[#5A474F] hover:border-[var(--brand-primary)]"
                     )}
                   >
                     <span
-                      className="h-4 w-4 rounded-full border border-white/40"
+                      className="h-4 w-4 rounded-full border border-black/20"
                       style={{ backgroundColor: color.hex }}
                     />
                     {color.name}
@@ -318,21 +303,18 @@ export function ProductDetailView() {
             </div>
           </div>
 
-          {/* Seletor de Tamanho + Guia */}
-          <div className="space-y-3">
+          {/* Tamanho */}
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#DECED4]">
-                Tamanho:{" "}
-                <span className="text-[var(--brand-primary)]">
-                  {selectedSize}
-                </span>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#5A474F]">
+                Tamanho: <span className="text-[var(--brand-accent)]">{selectedSize}</span>
               </p>
 
               <Dialog>
                 <DialogTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--brand-primary)] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-accent)] hover:underline cursor-pointer"
                   >
                     <Ruler className="h-3.5 w-3.5" />
                     Guia de Medidas
@@ -347,7 +329,7 @@ export function ProductDetailView() {
                   </DialogHeader>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-[rgba(226,182,194,0.2)] text-xs uppercase text-[var(--brand-primary)]">
+                      <thead className="border-b border-[rgba(216,117,154,0.2)] text-xs uppercase text-[var(--brand-accent)]">
                         <tr>
                           <th className="py-2.5 pr-4">Tam.</th>
                           <th className="py-2.5 pr-4">Numeração</th>
@@ -356,7 +338,7 @@ export function ProductDetailView() {
                           <th className="py-2.5">Quadril</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/10 text-[#E5D7DC]">
+                      <tbody className="divide-y divide-[rgba(216,117,154,0.12)] text-[#3B2E34]">
                         {[
                           ["PP", "34", "78-83", "60-65", "86-91"],
                           ["P", "36-38", "84-89", "66-71", "92-97"],
@@ -365,7 +347,7 @@ export function ProductDetailView() {
                           ["GG", "46-48", "104-112", "86-94", "112-120"],
                         ].map((row) => (
                           <tr key={row[0]}>
-                            <td className="py-2.5 pr-4 font-bold text-white">{row[0]}</td>
+                            <td className="py-2.5 pr-4 font-bold text-[#1F171A]">{row[0]}</td>
                             <td className="py-2.5 pr-4">{row[1]}</td>
                             <td className="py-2.5 pr-4">{row[2]}</td>
                             <td className="py-2.5 pr-4">{row[3]}</td>
@@ -379,19 +361,19 @@ export function ProductDetailView() {
               </Dialog>
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {product.tamanhos.map((size) => {
                 const active = size === selectedSize;
                 return (
                   <button
                     key={size}
                     type="button"
-                    onClick={() => setSelectedSize(size)}
+                    onClick={() => setSelectedSizeInput(size)}
                     className={cn(
-                      "h-12 min-w-[54px] rounded-xl border px-4 text-sm font-bold transition-all cursor-pointer",
+                      "h-11 min-w-[52px] rounded-xl border px-4 text-sm font-bold transition-all cursor-pointer",
                       active
-                        ? "border-transparent bg-rose-gradient text-[#090708] shadow-rose-glow"
-                        : "border-[rgba(226,182,194,0.25)] bg-[#0E0B0D] text-white hover:border-[var(--brand-primary)]"
+                        ? "border-transparent bg-rose-gradient text-white shadow-rose-glow"
+                        : "border-[rgba(216,117,154,0.28)] bg-white text-[#1F171A] hover:border-[var(--brand-primary)]"
                     )}
                   >
                     {size}
@@ -401,71 +383,76 @@ export function ProductDetailView() {
             </div>
           </div>
 
-          {/* Quantidade + Botões */}
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
-            <div className="inline-flex h-12 items-center justify-between rounded-full border border-[rgba(226,182,194,0.28)] bg-[#0E0B0D] px-2 sm:w-32">
-              <button
-                type="button"
-                aria-label="Diminuir quantidade"
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/10 hover:text-[var(--brand-primary)] cursor-pointer"
+          {/* Botões principais */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center gap-2.5">
+              <div className="inline-flex h-12 items-center justify-between rounded-full border border-[rgba(216,117,154,0.28)] bg-white px-2 sm:w-32">
+                <button
+                  type="button"
+                  aria-label="Diminuir quantidade"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#1F171A] hover:bg-[#FFF0F5] cursor-pointer"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="text-sm font-bold">{qty}</span>
+                <button
+                  type="button"
+                  aria-label="Aumentar quantidade"
+                  disabled={qty >= product.estoque}
+                  onClick={() => setQty((q) => Math.min(product.estoque, q + 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#1F171A] hover:bg-[#FFF0F5] disabled:opacity-40 cursor-pointer"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+
+              <Button
+                asChild
+                variant="whatsapp"
+                size="xl"
+                className="flex-1"
+                disabled={product.estoque <= 0}
               >
-                <Minus className="h-4 w-4" />
-              </button>
-              <span className="text-sm font-bold">{qty}</span>
-              <button
-                type="button"
-                aria-label="Aumentar quantidade"
-                disabled={qty >= product.estoque}
-                onClick={() => setQty((q) => Math.min(product.estoque, q + 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-white hover:bg-white/10 hover:text-[var(--brand-primary)] disabled:opacity-40 cursor-pointer"
+                <a href={directWaUrl} target="_blank" rel="noreferrer">
+                  <MessageCircle className="h-5 w-5" />
+                  Comprar no WhatsApp
+                </a>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-12 w-12 shrink-0"
+                aria-label={isFav ? "Remover dos favoritos" : "Favoritar"}
+                onClick={() => toggleWishlist(product.id)}
               >
-                <Plus className="h-4 w-4" />
-              </button>
+                <Heart
+                  className={cn(
+                    "h-5 w-5",
+                    isFav && "fill-[var(--brand-primary)] text-[var(--brand-primary)]"
+                  )}
+                />
+              </Button>
             </div>
 
             <Button
-              size="xl"
-              className="flex-1"
+              size="lg"
+              variant="secondary"
+              className="w-full"
               disabled={product.estoque <= 0}
-              onClick={handleAddToCart}
+              onClick={() => addToCart(product, selectedSize, currentColor, qty, true)}
             >
               <ShoppingBag className="h-5 w-5" />
-              Adicionar ao Carrinho
-            </Button>
-
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-12 w-12 shrink-0"
-              aria-label={isFav ? "Remover dos favoritos" : "Favoritar"}
-              onClick={() => toggleWishlist(product.id)}
-            >
-              <Heart
-                className={cn(
-                  "h-5 w-5",
-                  isFav && "fill-[var(--brand-primary)] text-[var(--brand-primary)]"
-                )}
-              />
+              Adicionar à Sacola (para pedir várias peças)
             </Button>
           </div>
 
-          <Button
-            variant="secondary"
-            size="xl"
-            className="w-full"
-            disabled={product.estoque <= 0}
-            onClick={handleBuyNow}
-          >
-            <Zap className="h-5 w-5 text-[var(--brand-primary)]" />
-            Comprar Agora
-          </Button>
-
           {/* Simulador de Frete */}
-          <div className="rounded-2xl border border-[rgba(226,182,194,0.18)] bg-[#0E0B0D] p-5 space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+          <div className="rounded-2xl border border-[rgba(216,117,154,0.18)] bg-white p-4 space-y-3 shadow-sm">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#1F171A]">
               <Truck className="h-4 w-4 text-[var(--brand-primary)]" />
-              Calcular Frete e Prazo
+              Estimar Frete e Prazo
             </div>
             <form onSubmit={handleCepCalc} className="flex gap-2">
               <Input
@@ -474,50 +461,40 @@ export function ProductDetailView() {
                 placeholder="Digite seu CEP (00000-000)"
                 className="flex-1"
               />
-              <Button type="submit" variant="outline">
-                Calcular
-              </Button>
+              <Button type="submit" variant="outline">Calcular</Button>
             </form>
             {shippingQuote && (
-              <div className="space-y-2 rounded-xl bg-black/50 p-3.5 text-xs">
-                <div className="flex justify-between text-[#E5D7DC]">
-                  <span>
-                    Envio Padrão ({config.shipping.standardDays}) • CEP{" "}
-                    {shippingQuote.cep}
-                  </span>
-                  <strong className="text-[var(--brand-primary)]">
-                    {shippingQuote.free
-                      ? "GRÁTIS"
-                      : formatCurrency(shippingQuote.standard)}
+              <div className="space-y-1.5 rounded-xl bg-[#FFF5F9] p-3 text-xs">
+                <div className="flex justify-between text-[#3B2E34]">
+                  <span>Padrão ({config.shipping.standardDays}) • CEP {shippingQuote.cep}</span>
+                  <strong className={shippingQuote.free ? "text-emerald-700" : "text-[#1F171A]"}>
+                    {shippingQuote.free ? "GRÁTIS" : formatCurrency(shippingQuote.standard)}
                   </strong>
                 </div>
-                <div className="flex justify-between text-[#E5D7DC]">
+                <div className="flex justify-between text-[#3B2E34]">
                   <span>Expresso ({config.shipping.expressDays})</span>
-                  <strong className="text-white">
-                    {formatCurrency(shippingQuote.express)}
-                  </strong>
+                  <strong>{formatCurrency(shippingQuote.express)}</strong>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Entrega e Troca */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[rgba(226,182,194,0.14)] bg-[#100C0E] p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)]">
+            <div className="rounded-2xl border border-[rgba(216,117,154,0.16)] bg-white p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--brand-accent)]">
                 <ShieldCheck className="h-4 w-4" />
                 Entrega Segura
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#C2B1B8]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A474F]">
                 {config.store.deliveryInfo}
               </p>
             </div>
-            <div className="rounded-2xl border border-[rgba(226,182,194,0.14)] bg-[#100C0E] p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--brand-primary)]">
+            <div className="rounded-2xl border border-[rgba(216,117,154,0.16)] bg-white p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--brand-accent)]">
                 <RefreshCw className="h-4 w-4" />
                 Troca Fácil
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#C2B1B8]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#5A474F]">
                 {config.store.exchangePolicy}
               </p>
             </div>
@@ -525,26 +502,40 @@ export function ProductDetailView() {
 
           <Link
             href="/produtos"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#B8A6AD] hover:text-[var(--brand-primary)]"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#6E5D64] hover:text-[var(--brand-accent)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Continuar explorando a loja
+            Voltar ao catálogo
           </Link>
         </div>
       </div>
 
-      {/* Produtos Relacionados */}
-      {related.length > 0 && (
-        <section className="mt-20 border-t border-[rgba(226,182,194,0.16)] pt-14">
-          <div className="mb-8 space-y-1">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
-              Combine o Look
-            </span>
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">
-              Você também vai <span className="text-rose-metallic">amar</span>
-            </h2>
+      {/* Barra fixa inferior de compra no celular */}
+      {product.estoque > 0 && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center gap-3 border-t border-[rgba(216,117,154,0.22)] bg-white/96 px-4 py-3 backdrop-blur-md shadow-[0_-8px_24px_-12px_rgba(31,23,26,0.15)] lg:hidden">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] font-semibold text-[#6E5D64]">
+              Tam {selectedSize} • {currentColor.name}
+            </p>
+            <p className="text-base font-extrabold text-[#1F171A]">
+              {formatCurrency(product.preco * qty)}
+            </p>
           </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <Button asChild variant="whatsapp" size="lg" className="flex-1">
+            <a href={directWaUrl} target="_blank" rel="noreferrer">
+              <MessageCircle className="h-5 w-5" />
+              Pedir no WhatsApp
+            </a>
+          </Button>
+        </div>
+      )}
+
+      {related.length > 0 && (
+        <section className="mt-16 border-t border-[rgba(216,117,154,0.16)] pt-12">
+          <h2 className="mb-6 text-2xl font-extrabold text-[#1F171A] sm:text-3xl">
+            Combine o <span className="text-rose-metallic">Look</span>
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
